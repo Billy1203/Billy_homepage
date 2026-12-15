@@ -43,6 +43,7 @@
   {% for profile_link in site.data.author_profile_links %}
     {% assign profile_value = author[profile_link.key] %}
     {% if profile_value %}
+      {% if profile_link.key == 'email' %}{% assign profile_value = profile_value | replace: '_at_', '&#64;' %}{% endif %}
       {% assign profile_href = profile_link.href | replace: "{value}", profile_value %}
       {% assign profile_label_zh = profile_link.label_zh | default: profile_link.label_en %}
       <li{% if profile_link.item_class %} class="{{ profile_link.item_class }}"{% endif %}><a href="{{ profile_href }}" aria-label="{{ profile_link.label_en }}" data-i18n-aria-label-en="{{ profile_link.label_en }}" data-i18n-aria-label-zh="{{ profile_label_zh }}"><i class="{{ profile_link.icon }} icon-pad-right author__meta-icon" aria-hidden="true"></i><span class="author__urls-label">{% include i18n-text.html en=profile_link.label_en zh=profile_label_zh %}</span></a></li>
@@ -54,11 +55,10 @@
     {% if profile_link.compact %}
       {% assign profile_value = author[profile_link.key] %}
       {% if profile_value %}
+        {% if profile_link.key == 'email' %}{% assign profile_value = profile_value | replace: '_at_', '&#64;' %}{% endif %}
         {% assign profile_href = profile_link.href | replace: "{value}", profile_value %}
         {% assign profile_label_zh = profile_link.label_zh | default: profile_link.label_en %}
-        {% assign compact_label_en = profile_link.compact_label_en | default: profile_link.label_en %}
-        {% assign compact_label_zh = profile_link.compact_label_zh | default: profile_label_zh %}
-        <li><a href="{{ profile_href }}" aria-label="{{ profile_link.label_en }}" data-i18n-aria-label-en="{{ profile_link.label_en }}" data-i18n-aria-label-zh="{{ profile_label_zh }}"><span class="author__compact-label">{% include i18n-text.html en=compact_label_en zh=compact_label_zh %}</span></a></li>
+        <li><a href="{{ profile_href }}" aria-label="{{ profile_link.label_en }}" data-i18n-aria-label-en="{{ profile_link.label_en }}" data-i18n-aria-label-zh="{{ profile_label_zh }}"><i class="{{ profile_link.icon }}" aria-hidden="true"></i></a></li>
       {% endif %}
     {% endif %}
   {% endfor %}
@@ -67,7 +67,7 @@
 <div itemscope itemtype="http://schema.org/Person">
   <div class="author-profile-card author-profile-card--desktop">
     <div class="author__avatar">
-      <img src="{{ avatar_url | strip }}" class="author__avatar-image js-random-avatar" alt="{{ author.name }}" width="320" height="320" decoding="async" {% if avatar_sources != "" %}data-avatars="{{ avatar_sources }}"{% endif %}>
+      <img src="{{ avatar_url | strip }}" class="author__avatar-image js-random-avatar" data-i18n-aria-label-en="{{ author.avatar_label | escape }}" data-i18n-aria-label-zh="{{ author.avatar_label_zh | escape }}" alt="{{ author.name }}" width="320" height="320" decoding="async" {% if avatar_sources != "" %}data-avatars="{{ avatar_sources }}"{% endif %}>
     </div>
 
     <div class="author__content">

@@ -1,0 +1,42 @@
+{% assign music_page = site.pages | where: 'name', 'music.md' | first %}
+<aside class="desk-player" id="desk-player" aria-labelledby="desk-player-heading" hidden>
+  <div class="desk-player__header">
+    <span id="desk-player-heading" data-music-label="heading">{{ music_page.player.en.heading }}</span>
+    <span class="desk-player__number" data-music-number></span>
+    <button type="button" class="desk-player__close" data-music-close aria-label="{{ music_page.player.en.close }}">×</button>
+  </div>
+  <div class="desk-player__track">
+    <img data-music-cover alt="" width="50" height="50" hidden>
+    <svg class="desk-player__record" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+      <path fill="#122235" d="M8 1h8v1h2v1h2v2h2v3h1v8h-1v3h-2v2h-2v1h-2v1H8v-1H6v-1H4v-2H2v-3H1V8h1V5h2V3h2V2h2z"/>
+      <path fill="#4e7782" d="M5 6h1V5h2V4h3v1H8v1H7v1H6v1H5v3H4V8h1zm3 2h1V7h1v1H9v1H8v1H7V9h1zm11 10h-1v1h-2v1h-3v-1h3v-1h1v-1h1v-1h1v-3h1v3h-1z"/>
+      <path fill="#ffb74c" d="M10 8h4v1h1v1h1v4h-1v1h-1v1h-4v-1H9v-1H8v-4h1V9h1z"/>
+      <path fill="#122235" d="M11 11h2v2h-2z"/>
+    </svg>
+    <div><strong data-music-title></strong><span data-music-artist></span></div>
+  </div>
+  <div class="desk-player__timeline">
+    <span data-music-elapsed>0:00</span>
+    <input type="range" min="0" max="0" value="0" disabled data-music-seek aria-label="{{ music_page.player.en.seek }}">
+    <span data-music-duration>–:––</span>
+  </div>
+  <div class="desk-player__controls">
+    <button type="button" data-music-previous aria-label="{{ music_page.player.en.previous }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h3v12H1zm4 6 9-6v12z"/></svg></button>
+    <button type="button" class="desk-player__play" data-music-play>{{ music_page.player.en.play }}</button>
+    <button type="button" data-music-next aria-label="{{ music_page.player.en.next }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 2h3v12h-3zM2 2l9 6-9 6z"/></svg></button>
+    <label class="desk-player__volume"><span data-music-label="volume">{{ music_page.player.en.volume }}</span><input type="range" min="0" max="1" step="0.05" value="0.3" data-music-volume></label>
+  </div>
+  <div class="desk-player__footer">
+    <span data-music-status role="status">{{ music_page.player.en.idle }}</span>
+    <a href="{{ '/music/' | relative_url }}" data-music-label="credits">{{ music_page.player.en.credits }}</a>
+  </div>
+  <audio id="desk-audio" preload="none"></audio>
+</aside>
+<script id="desk-music-data" type="application/json">
+{"copy": {{ music_page.player | jsonify }}, "tracks": [
+{% for track in site.data.music %}
+  {% assign track_source = track.source | default: '/music/' %}
+  {"title":{{ track.title | jsonify }},"title_zh":{{ track.title_zh | default: track.title | jsonify }},"artist":{{ track.artist | jsonify }},"artist_zh":{{ track.artist_zh | default: track.artist | jsonify }},"src":{{ track.src | relative_url | jsonify }},"source":{% if track_source contains "://" %}{{ track_source | jsonify }}{% else %}{{ track_source | relative_url | jsonify }}{% endif %},"cover":{% if track.cover %}{{ track.cover | relative_url | jsonify }}{% else %}null{% endif %}}{% unless forloop.last %},{% endunless %}
+{% endfor %}
+]}
+</script>

@@ -1,11 +1,15 @@
 {% assign asset_version = site.asset_version | default: site.time %}
 
+{% unless page.layout == "studio" %}
 <script src="{{ '/assets/js/main.min.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
+{% endunless %}
 <script src="{{ '/assets/js/nav-layout.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
 <script src="{{ '/assets/js/theme-toggle.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
-<script src="{{ '/assets/js/color-palette.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
 <script src="{{ '/assets/js/language-toggle.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
+{% unless page.layout == "studio" %}
+<script src="{{ '/assets/js/color-palette.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
 <script src="{{ '/assets/js/font-preview.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
+{% endunless %}
 {% if page.author_profile %}
 <script src="{{ '/assets/js/profile-avatar.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
 {% endif %}
@@ -18,3 +22,9 @@
 
 {% include analytics.html %}
 {% include /comments-providers/scripts.html %}
+
+{% if page.layout == 'studio' %}
+<script src="{{ '/assets/js/desk.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
+<script src="{{ '/assets/js/studio-effects.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
+<script src="{{ '/assets/js/desk-player.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
+{% endif %}

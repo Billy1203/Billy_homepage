@@ -53,6 +53,9 @@
         {% include i18n-text.html en=project_meta_en zh=project_meta_zh %}
       </p>
     {% elsif post.collection == 'publications' %}
+      {% if post.citation %}
+        <p class="archive__item-authors">{{ post.citation | split: ' (' | first | escape }}</p>
+      {% endif %}
       {% if post.venue %}
         <p class="archive__item-excerpt archive__item-meta">
           {% capture publication_meta_en %}Published in <i>{{ post.venue }}</i>, {{ post.date | default: "1900-01-01" | date: "%Y" }}{% endcapture %}
@@ -81,15 +84,19 @@
       </p>
     {% endif %}
 
-    {% capture excerpt_en %}{{ post.excerpt | markdownify | remove: "<p>" | remove: "</p>" }}{% endcapture %}
-    {% capture excerpt_zh %}{{ post.excerpt_zh | default: post.excerpt | markdownify | remove: "<p>" | remove: "</p>" }}{% endcapture %}
-    {% if post.excerpt and site.read_more != 'enabled' %}
-      <p class="archive__item-excerpt" itemprop="description">{% include i18n-text.html en=excerpt_en zh=excerpt_zh %}</p>
-    {% elsif post.excerpt and site.read_more == 'enabled' %}
+    {% if post.excerpt and post.status == nil and post.status_zh == nil %}
+      {% capture excerpt_en %}{{ post.excerpt | markdownify | remove: "<p>" | remove: "</p>" }}{% endcapture %}
+      {% capture excerpt_zh %}{{ post.excerpt_zh | default: post.excerpt | markdownify | remove: "<p>" | remove: "</p>" }}{% endcapture %}
       <p class="archive__item-excerpt" itemprop="description">
         {% include i18n-text.html en=excerpt_en zh=excerpt_zh %}
-        <strong><a href="{{ post.url | relative_url }}" rel="permalink">{% include i18n-text.html en="Read more" zh="继续阅读" %}</a></strong>
+        {% if site.read_more == 'enabled' %}
+          <strong><a href="{{ post.url | relative_url }}" rel="permalink">{% include i18n-text.html en="Read more" zh="继续阅读" %}</a></strong>
+        {% endif %}
       </p>
+    {% endif %}
+
+    {% if post.collection == 'publications' and post.paperurl %}
+      <p class="archive__item-resources"><a href="{{ post.paperurl | escape }}" target="_blank" rel="noopener">{% include i18n-text.html en="Read paper ↗" zh="阅读论文 ↗" %}</a></p>
     {% endif %}
   </article>
 </div>

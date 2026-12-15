@@ -1,0 +1,29 @@
+# Local originals; see /music/ and assets/audio/README.md for provenance.
+# cover is optional. Use a site-relative path for src and cover.
+- title: Paper & Coffee
+  title_zh: 纸页与咖啡
+  artist: Original procedural demo
+  artist_zh: 原创程序生成演示曲
+  src: /assets/audio/paper-and-coffee.mp3
+  style: Soft lo-fi
+  style_zh: 轻柔 Lo-fi
+  source: /music/
+  cover:
+- title: Window Light
+  title_zh: 窗边的光
+  artist: Original procedural demo
+  artist_zh: 原创程序生成演示曲
+  src: /assets/audio/window-light.mp3
+  style: Quiet keys
+  style_zh: 安静键盘器乐
+  source: /music/
+  cover:
+- title: After Hours
+  title_zh: 夜深以后
+  artist: Original procedural demo
+  artist_zh: 原创程序生成演示曲
+  src: /assets/audio/after-hours.mp3
+  style: Ambient electronic
+  style_zh: 氛围电子
+  source: /music/
+  cover:

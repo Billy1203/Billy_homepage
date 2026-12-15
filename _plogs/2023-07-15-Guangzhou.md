@@ -8,6 +8,13 @@ venue_zh: "路过"
 location: "Guangzhou, Guangdong, China"
 location_zh: "中国广东广州"
 excerpt_zh: "到达“广州南站”超过 50 次。"
+excerpt: "More than 50 arrivals at Guangzhou South Railway Station."
 ---
 
-Over 50 times arrived to 'Guangzhou Nan Station'.
+<div class="lang-en" markdown="1">
+More than 50 arrivals at Guangzhou South Railway Station.
+</div>
+
+<div class="lang-zh" markdown="1">
+到达“广州南站”超过 50 次。
+</div>

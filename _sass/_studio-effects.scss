@@ -1,0 +1,174 @@
+// The same links work on the illustrated objects and on their labels.
+.studio-object {
+  // A breakpoint must move the hit box immediately, even during a drag-resize.
+  transition: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+.studio-link--about .studio-object { bottom: 53%; }
+@media (max-aspect-ratio: 4/5) {
+  .studio-link--cv .studio-object { inset: 77% 58% 12.4% 19%; }
+  .studio-link--projects .studio-object { inset: 76.6% 17.5% 12.4% 58%; }
+  .studio-link--publications .studio-object { inset: 88% 87% 5% 0; }
+  .studio-link--footprint .studio-object { inset: 87% 1% 6% 87%; }
+}
+.studio-link--cv .studio-object, .studio-link--projects .studio-object {
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 4%;
+    opacity: 0;
+    background: linear-gradient(110deg, transparent 32%, #defcff42 53%, transparent 65%);
+    transform: translateX(-95%);
+  }
+}
+.studio-link:is(:hover, :focus-visible) .studio-object::after,
+.studio-link.is-selected .studio-object::after { animation: monitor-sweep .66s ease-out; }
+@keyframes monitor-sweep {
+  20%, 65% { opacity: .9; }
+  to { opacity: 0; transform: translateX(95%); }
+}
+
+// The liquid in the scene and the splashes on the browser glass move independently.
+.coffee-splashes[hidden], .coffee-clean[hidden], .studio-exit[hidden] { display: none; }
+.page-home:has(.desk-coffee.is-spilled) .studio-main { touch-action: pinch-zoom; }
+.coffee-splashes {
+  position: fixed;
+  inset: 0;
+  z-index: 33;
+  pointer-events: none;
+  overflow: hidden;
+  i {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: clamp(8px, var(--size), 76px);
+    aspect-ratio: 1.15;
+    background: radial-gradient(ellipse at 28% 22%, #fff1cecf 2%, transparent 11%),
+      radial-gradient(ellipse at 42% 58%, #b6612573 16%, #81340da1 65%, #53230fa6 79%);
+    border-radius: 44% 56% 61% 39% / 45% 38% 62% 55%;
+    box-shadow: inset 1px 1px 2px #ffefc472, inset -1px -2px 2px #58280c8a, 0 2px 4px #33190940;
+    backdrop-filter: blur(2px);
+    animation: coffee-splash .42s var(--delay) cubic-bezier(.2,.85,.35,1) both;
+    &:nth-child(5n + 2)::after {
+      content: "";
+      position: absolute;
+      left: 33%;
+      top: 88%;
+      width: 12%;
+      height: 65%;
+      background: linear-gradient(#77340e92 0%, #b5652f52 72%, #5e240ad4);
+      border-radius: 20% 30% 55% 55%;
+      transform-origin: center top;
+      animation: coffee-drip 2.8s .67s ease-out both;
+    }
+    &:nth-child(3n) { aspect-ratio: .72; border-radius: 50% 65% 50% 58% / 72% 68% 42% 48%; }
+    &:nth-child(4n) { aspect-ratio: .91; border-radius: 53% 47% 46% 54%; }
+  }
+}
+@keyframes coffee-drip { from { transform: scaleY(0); } }
+@keyframes coffee-splash {
+  0% { transform: translate(calc(var(--cup-x) - var(--x)), calc(var(--cup-y) - var(--y))) scale(.07); opacity: 0; }
+  55% { opacity: .85; }
+  78% { transform: translateY(-5px) scale(1.16, .89); }
+  100% { transform: none; }
+}
+.coffee-clean {
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 34;
+  cursor: pointer;
+  animation: offer-cloth .24s .52s both;
+}
+@keyframes offer-cloth { from { opacity: 0; transform: translateY(8px); } }
+@media (max-aspect-ratio: 4/5) {
+  .coffee-clean { bottom: calc(78px + env(safe-area-inset-bottom)); }
+}
+
+// Keep the moving illustration clipped inside the stage. Blur the viewport only at the end.
+.is-departing {
+  .studio-map { transform-origin: 0 0; }
+  .studio-intro { z-index: 2; }
+  .studio-tag, .studio-intro, .studio-tools, .studio-map button, .coffee-clean, .coffee-splashes {
+    opacity: 0;
+    transition: opacity .14s;
+  }
+}
+.studio-exit {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  cursor: progress;
+  &:has(.is-zooming)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #0d1c2d66;
+    backdrop-filter: blur(4px);
+    animation: studio-dim .4s ease-out both;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    animation: studio-dissolve .24s var(--exit-delay) ease-in both;
+  }
+}
+@keyframes studio-dissolve {
+  from { background-color: transparent; backdrop-filter: blur(0); }
+  to { background-color: var(--site-bg); backdrop-filter: blur(18px); }
+}
+.studio-transition {
+  width: unquote("min(78vw, 100dvh, 700px)");
+  aspect-ratio: 3 / 2;
+  position: relative;
+  pointer-events: none;
+  &[data-object="about"] { width: unquote("min(41vw, 39dvh, 240px)"); aspect-ratio: 1; }
+  &[data-object="about"] .studio-avatar { display: block; }
+  &[data-object="publications"] .studio-book { display: flex; }
+}
+@keyframes studio-dim { from { opacity: 0; } }
+.studio-avatar, .studio-book { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+.studio-avatar { filter: drop-shadow(0 8px 0 #12253e40); animation: pixel-nod .6s ease-out; }
+@keyframes pixel-nod { 0% { rotate: -12deg; } 70% { rotate: 5deg; } }
+.studio-book {
+  container-type: inline-size;
+  filter: drop-shadow(0 10px 9px #13121c45);
+  > div {
+    width: 50%;
+    height: 100%;
+    color: #223045;
+    background: linear-gradient(90deg,#d7c8aa, #fff7e5 13%);
+    border: 6px solid #273951;
+    border-left: 0;
+    border-radius: 0 5% 5% 0;
+    padding: 5%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8%;
+  }
+  > div:first-child {
+    border-width: 6px 0 6px 6px;
+    border-style: solid;
+    background: linear-gradient(270deg,#d5c4a6, #fff7e5 15%);
+    border-radius: 5% 0 0 5%;
+    transform-origin: right center;
+    animation: book-open .55s .06s both;
+  }
+  small { font: 600 3.2cqw/1 Pixelify, monospace; color: #af572a; }
+  strong { font: 700 3.7cqw/1.25 Georgia, serif; }
+  img { width: 100%; height: 100%; object-fit: contain; }
+}
+@keyframes book-open { from { transform: skewY(-9deg) scaleX(.03); } }
+@media (prefers-reduced-motion: no-preference) {
+  html.studio-arrival body:not(.page-home) #main { animation: studio-focus .36s ease-out; }
+}
+@keyframes studio-focus { from { opacity: .15; filter: blur(10px); } }

@@ -2,7 +2,7 @@
   var root = document.documentElement;
   var toggle = document.getElementById('theme-toggle');
   var icon = document.getElementById('theme-icon');
-  var toggleLink = toggle ? toggle.querySelector('a') : null;
+  var toggleLink = toggle ? toggle.querySelector('button') : null;
   var mediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   var preloadedImages = {};
 
@@ -170,6 +170,12 @@
     updateToggleMetadata(getStoredTheme());
   });
 
+  window.SiteTheme = { toggle: function() {
+    var nextTheme = getNextTheme(getStoredTheme());
+    setStoredTheme(nextTheme);
+    syncTheme(nextTheme);
+  } };
+
   if (!toggleLink) {
     return;
   }
@@ -177,8 +183,6 @@
   toggleLink.addEventListener('click', function(event) {
     event.preventDefault();
     event.stopPropagation();
-    var nextTheme = getNextTheme(getStoredTheme());
-    setStoredTheme(nextTheme);
-    syncTheme(nextTheme);
+    window.SiteTheme.toggle();
   });
 })();

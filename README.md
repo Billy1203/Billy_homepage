@@ -1,59 +1,71 @@
 # Billy Homepage
 
-## Edit Content Quickly
+薛毅恒（Billy）的个人网站，基于 **Jekyll / Academic Pages / Liquid / SCSS / 原生 JavaScript**。首页是一幅可交互的深圳湾书桌插画。点击人物、显示器、书或相机直接进入个人介绍、履历、项目、论文和足迹。手机竖屏使用独立构图，既能点画里的物件，也能用上方的快捷入口。CV、论文、项目和足迹仍由现有 Markdown 集合生成独立页面，无需数据库或前端路由服务器。
 
-If you want to update this site later and find the right folder quickly, start here:
+## 本地启动
 
-- content map: [`CONTENT_GUIDE.md`](/Users/yiheng/Billy_homepage/CONTENT_GUIDE.md)
-- homepage text: [`_pages/about.md`](/Users/yiheng/Billy_homepage/_pages/about.md)
-- CV: [`_pages/cv.md`](/Users/yiheng/Billy_homepage/_pages/cv.md)
-- publications: [`_publications/`](/Users/yiheng/Billy_homepage/_publications)
-- projects: [`_projects/`](/Users/yiheng/Billy_homepage/_projects)
-- footprints: [`_plogs/`](/Users/yiheng/Billy_homepage/_plogs)
-- navigation: [`_data/navigation.yml`](/Users/yiheng/Billy_homepage/_data/navigation.yml)
-- author info and avatar: [`_config.yml`](/Users/yiheng/Billy_homepage/_config.yml)
-- styles: [`_sass/_theme.scss`](/Users/yiheng/Billy_homepage/_sass/_theme.scss)
+安装 Ruby、Bundler 与系统编译工具，然后在仓库根目录运行：
 
----
+```sh
+bundle config set --local path vendor/bundle
+bundle install
+bundle exec jekyll serve --livereload --host 127.0.0.1
+```
 
-# Academic Pages
+打开 [http://127.0.0.1:4000](http://127.0.0.1:4000)。修改 `_config.yml` 后重启服务器；内容、模板与样式修改会自动重新构建。保留 `Gemfile.lock`，不要通过删除锁文件处理安装错误。
 
-![pages-build-deployment](https://github.com/academicpages/academicpages.github.io/actions/workflows/pages/pages-build-deployment/badge.svg)
+生成静态网站并检查本地链接、核心配置、原有论文与简历资源：
 
-Academic Pages is a Github Pages template for academic websites.
+```sh
+bundle exec jekyll build
+python3 scripts/check_site.py _site
+node tests/desk.test.cjs
+node tests/music-player.test.cjs
+```
 
+产物在 `_site/`，可继续使用原有 GitHub Pages 发布方式。`scripts/check_site.py` 使用 Python 3 标准库，是构建产物检查；浏览器中的动画、键盘、主题、语言和音频仍需实际交互检查。
 
-# Getting Started
+可选的浏览器测试使用 Python Playwright 和 Chromium。预览启动后运行 `python3 tests/studio-browser.py http://127.0.0.1:4000/`，检查窗口缩放、点击范围、打翻咖啡、翻转相机、跳转、返回和减少动效模式。
 
-1. Register a GitHub account if you don't have one and confirm your e-mail (required!)
-1. Click the "Use this template" button in the top right.
-1. On the "New repository" page, enter your repository name as "[your GitHub username].github.io", which will also be your website's URL.
-1. Set site-wide configuration and add your content.
-1. Upload any files (like PDFs, .zip files, etc.) to the `files/` directory. They will appear at https://[your GitHub username].github.io/files/example.pdf.  
-1. Check status by going to the repository settings, in the "GitHub pages" section
-1. (Optional) Use the Jupyter notebooks or python scripts in the `_generator` folder to generate  files for publications and talks from a TSV file.
+普通内容和场景编辑不需要 npm。只有修改原模板的合并脚本源文件时才需要：
 
-See more info at https://academicpages.github.io/
+```sh
+npm ci
+npm run build:js
+```
 
-## Running Locally
+## 更新内容
 
-When you are initially working your website, it is very useful to be able to preview the changes locally before pushing them to GitHub. To work locally you will need to:
+详细说明见 [CONTENT_GUIDE.md](CONTENT_GUIDE.md)。常用入口：
 
-1. Clone the repository and made updates as detailed above.
-1. Make sure you have ruby-dev, bundler, and nodejs installed: `sudo apt install ruby-dev ruby-bundler nodejs`
-1. Run `bundle install` to install ruby dependencies. If you get errors, delete Gemfile.lock and try again.
-1. Run `jekyll serve -l -H localhost` to generate the HTML and serve it from `localhost:4000` the local server will automatically rebuild and refresh the pages on change.
+| 内容 | 源文件 |
+| --- | --- |
+| 首页按钮、问候语与中英文场景文案 | [`_pages/home.md`](_pages/home.md) 的 `desk` front matter |
+| 原有个人介绍、教育概览与动态 | [`_pages/about.md`](_pages/about.md)，访问 `/about/` |
+| CV / 论文 / 项目 / 足迹 | [`_pages/cv.md`](_pages/cv.md)、[`_publications/`](_publications/)、[`_projects/`](_projects/)、[`_plogs/`](_plogs/) |
+| 城市时区与书桌入口 | [`_data/desk.yml`](_data/desk.yml) |
+| 曲名、作者、音频、可选封面 | [`_data/music.yml`](_data/music.yml) |
+| 播放器中英文文案与音乐署名 | [`_pages/music.md`](_pages/music.md) |
+| 个人信息、联系方式、头像 | [`_config.yml`](_config.yml) |
+| 主导航 | [`_data/navigation.yml`](_data/navigation.yml) |
 
-If you are running on Linux it may be necessary to install some additional dependencies prior to being able to run locally: `sudo apt install build-essential gcc make`
+英文为默认语言；顶部 `EN / 中` 或 `中 / EN` 按钮切换语言。同一文件内维护中英文内容；足迹使用明确的双语摘要和正文区块。正文支持 Markdown，也沿用现有 HTML / Liquid 排版片段。主题和语言偏好由浏览器本地保存。
 
-# Maintenance 
+首页 `/` 与个人介绍 `/about/` 独立；`/about.html` 兼容跳转到个人介绍。保留入口 `/cv/`、`/publications/`、`/projects/`、`/plogs/`，以及已有论文、项目和足迹的详情路径。`/footprint/`、`/footprints/` 指向 `/plogs/`。CV 顶部仍使用原有 Google Drive 英文与中文简历链接；仓库没有本地 CV PDF。
 
-Bug reports and feature requests to the template  should be [submitted via GitHub](https://github.com/academicpages/academicpages.github.io/issues/new/choose). For questions concerning how to style the template, please feel free to start a [new discussion on GitHub](https://github.com/academicpages/academicpages.github.io/discussions).
+默认三首音乐是为本站合成的 **48 秒原创演示曲**，不是 Billy 的录音或第三方歌曲。真实 MP3、源码和来源说明见 [`assets/audio/README.md`](assets/audio/README.md)；替换第三方音乐时，需更新 `/music/` 中的真实来源与许可署名。
 
-This repository was forked (then detached) by [Stuart Geiger](https://github.com/staeiou) from the [Minimal Mistakes Jekyll Theme](https://mmistakes.github.io/minimal-mistakes/), which is © 2016 Michael Rose and released under the MIT License (see LICENSE.md). It is currently being maintained by [Robert Zupko](https://github.com/rjzupkoii) and additional maintainers would be welcomed.
+## 主要实现
 
-## Bugfixes and enhancements
+- 互动首页使用 `_pages/home.md`、`_layouts/studio.html` 和 `_sass/_studio.scss`。`images/studio-*.webp` 分别提供日景、夜景和两种竖屏构图。时钟、台灯和猫由 `assets/js/desk.js` 控制。咖啡和五个入口的转场由 `assets/js/studio-effects.js` 控制。标题使用本地 Pixelify Sans，许可见 `assets/fonts/PixelifySans/OFL.txt`。
+- 个人介绍在 `_pages/about.md`。关闭 JavaScript 仍可使用导航和插画中的页面链接。
+- 内容布局：`_layouts/page-content.html`、`_layouts/section-list.html`、`_layouts/travel-log-entry.html`。
+- 全站主题与阅读样式：`_sass/_theme.scss`、`_sass/_reading.scss`。
+- 音乐播放器：`_includes/desk-player.html`、`assets/js/desk-player.js`、`_sass/_desk-player.scss`。
+- PDF、视频及配图：`files/`，通过 `_includes/content-media.html` 与 `_includes/content-figure.html` 复用。
 
-If you have bugfixes and enhancements that you would like to submit as a pull request, you will need to [fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo) this repository as opposed to using it as a template. This will also allow you to [synchronize your copy](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/syncing-a-fork) of template to your fork as well.
+## License and upstream credits
 
-Unfortunately, one logistical issue with a template theme like Academic Pages that makes it a little tricky to get bug fixes and updates to the core theme. If you use this template and customize it, you will probably get merge conflicts if you attempt to synchronize. If you want to save your various .yml configuration files and  files, you can delete the repository and fork it again. Or you can manually patch.
+Based on [Academic Pages](https://academicpages.github.io/), a GitHub Pages template for academic websites. Academic Pages was forked, then detached, by [Stuart Geiger](https://github.com/staeiou) from the [Minimal Mistakes Jekyll Theme](https://mmistakes.github.io/minimal-mistakes/), © 2016 Michael Rose, and subsequently maintained by [Robert Zupko](https://github.com/rjzupkoii) and contributors.
+
+The original MIT license and copyright notice remain in [LICENSE](LICENSE). Upstream template questions and contributions belong in the [Academic Pages repository](https://github.com/academicpages/academicpages.github.io). Personal content and linked third-party material retain their respective ownership and terms.

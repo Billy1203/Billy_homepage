@@ -5,7 +5,7 @@ layout: compress
 {% include base_path %}
 
 <!doctype html>
-<html lang="{{ site.locale | slice: 0,2 }}" class="no-js" data-language="en" data-default-language="en">
+<html lang="{{ site.locale | slice: 0,2 }}" class="no-js" data-language="en" data-default-language="en"{% if page.layout == 'studio' %} data-fullscreen-studio="true"{% endif %} data-title-en="{{ page.title | default: site.title | strip_html | escape }} - {{ site.title | escape }}" data-title-zh="{{ page.title_zh | default: page.title | strip_html | escape }} - {{ site.title_zh | escape }}">
   <head>
     <script>
       (function() {
@@ -34,6 +34,17 @@ layout: compress
         } catch (error) {}
       })();
     </script>
+    {% unless page.layout == 'studio' %}
+    <script>
+      try {
+        const arrival = JSON.parse(sessionStorage.getItem('studio-arrival'));
+        sessionStorage.removeItem('studio-arrival');
+        if (arrival && arrival.path === location.pathname && Date.now() - arrival.time < 8000) {
+          document.documentElement.classList.add('studio-arrival');
+        }
+      } catch (error) {}
+    </script>
+    {% endunless %}
     {% include head.html %}
     {% include head/custom.html %}
   </head>
@@ -46,11 +57,13 @@ layout: compress
 
     {{ content }}
 
+    {% unless page.layout == 'studio' %}
     <div class="page__footer">
       <footer>
         {% include footer.html %}
       </footer>
     </div>
+    {% endunless %}
 
     {% include scripts.html %}
 

@@ -1,0 +1,119 @@
+// Keep the 100-unit drawing locked to the mug even when the touch target is larger.
+.studio-map .desk-coffee {
+  z-index: 3;
+  left: calc(100% * 367 / 1672);
+  top: calc(100% * 758 / 941);
+  width: calc(100% * 100 / 1672);
+  height: calc(100% * 100 / 941);
+  min-width: 0;
+  min-height: 0;
+  border-radius: 30%;
+  overflow: visible;
+  &::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 100%;
+    height: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    transform: translate(-50%, -50%);
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    filter: var(--art-filter);
+  }
+  .studio-tag {
+    bottom: calc(100% + 20px);
+    left: 40%;
+    min-height: 32px;
+    padding: 6px 10px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform .22s ease, opacity .22s ease;
+  }
+  .coffee-steam, .coffee-scene { opacity: 0; }
+  &:not(.is-spilled) .coffee-steam { animation: coffee-steam 4.8s 1s ease-in-out infinite; }
+  &:not(.is-spilled):is(:hover, :focus-visible) {
+    .studio-tag { opacity: 1; transform: translateY(-5px); }
+    .coffee-steam { opacity: .8; animation: coffee-steam 1.65s ease-in-out infinite; }
+  }
+  &.is-spilled {
+    .coffee-scene { opacity: 1; }
+    // Sample the bare desk beside and above the cup, including the current lighting.
+    .coffee-wood {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      clip-path: polygon(2% 1%, 77% 1%, 77% 20%, 97% 20%, 97% 52%, 72% 67%, 67% 80%, 14% 80%);
+      background: #763a1c;
+      filter: var(--art-filter);
+      &::before, &::after {
+        content: "";
+        position: absolute;
+        inset: 0 0 31%;
+        transform-origin: top left;
+        background: var(--illustration) calc(var(--art-width) * -463 / 1672) calc(var(--art-width) * -758 / 1672) / var(--art-width) auto no-repeat;
+        transform: scaleX(3.5);
+      }
+      &::after {
+        bottom: 91%;
+        right: 18%;
+        background-position: calc(var(--art-width) * -367 / 1672) calc(var(--art-width) * -751 / 1672);
+        transform: scaleY(2.4);
+      }
+    }
+    .coffee-mug {
+      transform-origin: 40px 48px;
+      transform: translate(-7px, 9px) rotate(-108deg);
+      animation: coffee-tip .44s ease-in both;
+    }
+    .coffee-foam { opacity: 0; animation: coffee-drain .22s .18s both; }
+    .coffee-spill {
+      transform-origin: -6px 68px;
+      animation: coffee-pour .78s .23s ease-out both;
+    }
+  }
+}
+.no-js .studio-map .desk-coffee { display: none; }
+html[data-theme="dark"] .desk-coffee {
+  .coffee-mug, .coffee-lamp-base { filter: brightness(.72); }
+}
+@media (max-aspect-ratio: 4/5) {
+  .studio-map .desk-coffee {
+    left: calc(100% * 137.5 / 941);
+    top: calc(100% * 1473 / 1672);
+    width: calc(100% * 89 / 941);
+    height: calc(100% * 89 / 1672);
+    .coffee-lamp-base, &.is-spilled .coffee-wood::after { display: none; }
+    &.is-spilled .coffee-wood::before {
+      background-position: calc(var(--art-width) * -222 / 941) calc(var(--art-width) * -1479 / 941);
+      transform: scale(2, 1.33);
+    }
+    .coffee-spill { scale: .68 1.07; }
+  }
+}
+@keyframes coffee-steam {
+  from { opacity: 0; transform: translateY(6px); }
+  40% { opacity: .75; }
+  to { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes coffee-tip {
+  from { transform: none; }
+  22% { transform: translate(1px, -1px) rotate(8deg); }
+  77% { transform: translate(-6px, 10px) rotate(-113deg); }
+  90% { transform: translate(-7px, 6px) rotate(-103deg); }
+}
+@keyframes coffee-drain { from { opacity: 1; } }
+@keyframes coffee-pour {
+  from { transform: scale(.01); }
+  40% { transform: scale(.34, .8); }
+  to { transform: scale(1); }
+}

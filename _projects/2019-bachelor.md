@@ -62,4 +62,4 @@ The Capstone Design (Comprehensive Design) project was inspired by the undergrad
   <a class="btn btn--inverse" href="https://drive.google.com/file/d/1GJohcOxVezSdEvdCDuLkXdGVdazoF0Vg/view?usp=share_link" target="_blank" rel="noopener">{% include i18n-text.html en="Read Related Article" zh="阅读相关文章" %}</a>
 </div>
 
-<p class="content-citation">{% include i18n-text.html en="Recommended citation:" zh="推荐引用：" %} 张璧, 吴凤霞. 基于“综合设计”课程的新工科教育探索[J]. 高等工程教育研究, 2020, (02): 41-48+60.</p>
+<p class="content-citation">{% include i18n-text.html en="Recommended citation (translated): Zhang, B., Wu, F. Exploring emerging engineering education through the Comprehensive Design course. Research in Higher Education of Engineering, 2020, (02): 41-48+60." zh="推荐引用：张璧, 吴凤霞. 基于“综合设计”课程的新工科教育探索[J]. 高等工程教育研究, 2020, (02): 41-48+60." %}</p>

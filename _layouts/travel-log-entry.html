@@ -70,9 +70,9 @@ layout: default
             {% endif %}
             <div class="page__reader-actions">
               {% include copy-link-button.html share_classes="page__share--copy--icon" button_classes="btn btn--inverse btn--icon" icon_only=true %}
-              <a href="{{ plogs_index_url }}" class="btn btn--inverse btn--icon btn--plogs-back js-plogs-back" aria-label="Back to Footprints" data-plogs-index-url="{{ plogs_index_url }}">
+              <a href="{{ plogs_index_url }}" class="btn btn--inverse btn--icon btn--plogs-back js-plogs-back" aria-label="Back to Footprints" data-i18n-aria-label-en="Back to Footprints" data-i18n-aria-label-zh="返回足迹列表" data-plogs-index-url="{{ plogs_index_url }}">
                 <i class="fa fa-arrow-left" aria-hidden="true"></i>
-                <span class="sr-only">Back to Footprints</span>
+                <span class="sr-only">{% include i18n-text.html en="Back to Footprints" zh="返回足迹列表" %}</span>
               </a>
             </div>
           </div>

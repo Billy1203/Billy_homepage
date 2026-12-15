@@ -1,7 +1,7 @@
 (function() {
   var root = document.documentElement;
   var toggle = document.getElementById('language-toggle');
-  var button = toggle ? toggle.querySelector('a') : null;
+  var button = toggle ? toggle.querySelector('button') : null;
   var label = toggle ? toggle.querySelector('.greedy-nav__language-label') : null;
 
   function normalizeLanguage(language) {
@@ -91,6 +91,8 @@
     var nextLanguage = normalizeLanguage(language);
     root.setAttribute('data-language', nextLanguage);
     root.lang = nextLanguage === 'zh' ? 'zh-CN' : 'en';
+    var pageTitle = root.getAttribute('data-title-' + nextLanguage);
+    if (pageTitle) document.title = pageTitle;
     syncLocalizedAttributes(nextLanguage);
     updateToggleMetadata(nextLanguage);
 
