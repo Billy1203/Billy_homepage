@@ -175,8 +175,6 @@
       return;
     }
 
-    restoreListState(feed);
-
     feed.addEventListener("click", function(event) {
       var link = event.target.closest("[data-plog-item] a[href]");
       if (!link || isModifiedClick(event, link)) {
@@ -189,10 +187,17 @@
 
     var filters = document.querySelector("[data-plog-filters]");
     if (filters) {
+      var all = filters.querySelector("[data-plog-all]");
+      all.addEventListener("click", function() {
+        applyFilterState([]);
+      });
       filters.addEventListener("click", function() {
+        all.setAttribute("aria-pressed", String(getActiveFilters().length === 0));
         saveListState("");
       });
     }
+
+    restoreListState(feed);
 
     window.addEventListener("pagehide", function() {
       var storage = getStorage();
@@ -224,8 +229,7 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", function() {
-    initFootprintsList();
-    initBackButtons();
-  });
+  // Run after the archive's filter buttons have been bound in _main.js.
+  window.jQuery(initFootprintsList);
+  initBackButtons();
 })();

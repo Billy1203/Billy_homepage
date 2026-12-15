@@ -4,17 +4,29 @@ title: "CV"
 title_zh: "履历"
 permalink: /cv/
 author_profile: true
-show_page_title: false
+show_page_title: true
 watermark_label: "Resume"
 watermark_label_zh: "履历"
 content_width: wide
 redirect_from:
   - /resume
+intro: "Robotics perception, computer vision, multi-sensor fusion, V-SLAM, and applied machine learning."
+intro_zh: "机器人感知、计算机视觉、多传感器融合、V-SLAM 与应用机器学习。"
+resume_label: "Open résumé · English"
+resume_label_zh: "查看简历 · 英文"
+resume_zh_label: "Open résumé · Chinese"
+resume_zh_label_zh: "查看简历 · 中文"
 ---
 
-<div class="cv-actions" aria-label="Resume downloads">
-  <a class="btn btn--primary" href="https://drive.google.com/file/d/1tV_HWoPmH-wsyAeUMnmPxYyeKQkzrKXr/preview" target="_blank" rel="noopener">Resume (EN)</a>
-  <a class="btn btn--inverse" href="https://drive.google.com/file/d/12dN7NmfRKN15DTnfJHXymp1JYTjOoXcu/preview" target="_blank" rel="noopener">简历（中文）</a>
+<header class="cv-introduction">
+  <h2>{% include i18n-text.html en=site.author.name zh=site.author.name_zh %}</h2>
+  <p class="cv-introduction__role">{% include i18n-text.html en=site.author.slogan zh=site.author.slogan_zh %}</p>
+  <p>{% include i18n-text.html en=page.intro zh=page.intro_zh %}</p>
+</header>
+
+<div class="cv-actions" aria-label="Resume documents" data-i18n-aria-label-en="Resume documents" data-i18n-aria-label-zh="简历文档">
+  <a class="btn btn--primary" href="https://drive.google.com/file/d/1tV_HWoPmH-wsyAeUMnmPxYyeKQkzrKXr/preview" target="_blank" rel="noopener">{% include i18n-text.html en=page.resume_label zh=page.resume_label_zh %}</a>
+  <a class="btn btn--inverse" href="https://drive.google.com/file/d/12dN7NmfRKN15DTnfJHXymp1JYTjOoXcu/preview" target="_blank" rel="noopener">{% include i18n-text.html en=page.resume_zh_label zh=page.resume_zh_label_zh %}</a>
 </div>
 
 <section id="education" class="cv-section">

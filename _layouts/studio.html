@@ -1,0 +1,66 @@
+---
+layout: default
+---
+{% assign desk = page.desk %}
+<main id="main" class="studio-main">
+  <div class="studio-intro">
+    <h1>
+      {% include desk-icon.html name='star' %}
+      {% include i18n-text.html en=desk.greeting.en zh=desk.greeting.zh %}
+      {% include desk-icon.html name='star' %}
+    </h1>
+    <p>
+      {% include i18n-text.html en=desk.role.en zh=desk.role.zh class="studio-role" %}
+      {% include i18n-text.html en=desk.secret_role.en zh=desk.secret_role.zh class="secret-role" %}
+    </p>
+    <div class="studio-contact">
+      <a href="https://github.com/{{ site.author.github }}" aria-label="GitHub" title="GitHub"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
+      <a href="{{ site.author.googlescholar | escape }}" aria-label="Google Scholar" title="Google Scholar" data-i18n-title-en="Google Scholar" data-i18n-title-zh="谷歌学术"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></a>
+      <a href="mailto:{{ site.author.email | replace: '_at_', '&#64;' }}" aria-label="Email Billy" title="Email Billy" data-i18n-aria-label-en="Email Billy" data-i18n-aria-label-zh="给我发邮件" data-i18n-title-en="Email Billy" data-i18n-title-zh="给我发邮件"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><rect x="1.8" y="4" width="20.4" height="16" rx="2.5"/><path d="M2 6l10 7 10-7"/></svg></a>
+    </div>
+  </div>
+  <nav class="studio-map" aria-label="Explore the desk" data-i18n-aria-label-en="Explore the desk" data-i18n-aria-label-zh="探索书桌">
+    {% for route in site.data.desk.routes %}
+      {% assign key = route[0] %}
+      {% assign label = desk.labels[key] %}
+      <a class="studio-link studio-link--{{ key }}" href="{{ route[1] | relative_url }}" data-object="{{ key }}">
+        <span class="studio-object" aria-hidden="true"></span>
+        <span class="studio-tag">{% include desk-icon.html name=key %}{% include i18n-text.html en=label.en zh=label.zh %}</span>
+      </a>
+    {% endfor %}
+    {% include studio-coffee.html %}
+    <button class="desk-lamp" type="button" aria-label="{{ desk.labels.lamp.en }}" data-i18n-aria-label-en="{{ desk.labels.lamp.en }}" data-i18n-aria-label-zh="{{ desk.labels.lamp.zh }}">
+      <span class="studio-tag">{% include i18n-text.html en=desk.labels.lamp.en zh=desk.labels.lamp.zh %}</span>
+    </button>
+    <button class="desk-cat" type="button" aria-label="{{ desk.labels.cat.en }}" data-i18n-aria-label-en="{{ desk.labels.cat.en }}" data-i18n-aria-label-zh="{{ desk.labels.cat.zh }}">
+      <span class="cat-nap" aria-hidden="true">z<span>z</span>Z</span>
+      <span class="studio-tag" role="status" aria-live="polite" hidden></span>
+      <span class="cat-heart">{% include desk-icon.html name='about' %}</span>
+    </button>
+  </nav>
+
+  <div class="studio-tools">
+    <details class="studio-clocks">
+      {% assign city = site.data.desk.clocks | first %}
+      <summary class="studio-control">
+        {% include desk-icon.html name='pin' %}
+        {% include i18n-text.html en=city.city zh=city.city_zh %}
+        <time data-zone="{{ city.timezone }}"></time>
+        <span class="clock-chevron" aria-hidden="true"></span>
+      </summary>
+      <div class="clock-list">
+        {% for city in site.data.desk.clocks %}
+          <div>{% include i18n-text.html en=city.city zh=city.city_zh %}<time data-zone="{{ city.timezone }}"></time></div>
+        {% endfor %}
+      </div>
+    </details>
+    <button class="studio-control studio-music" type="button" data-desk-music>
+      <span class="radio-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+      {% include i18n-text.html en=desk.labels.music.en zh=desk.labels.music.zh %}
+    </button>
+    <noscript><a class="studio-control" href="{{ '/music/' | relative_url }}">{% include i18n-text.html en=desk.labels.music.en zh=desk.labels.music.zh %}</a></noscript>
+  </div>
+</main>
+{% include studio-effects.html %}
+{% include desk-player.html %}
+<script id="desk-cat-lines" type="application/json">{{ desk.cat_says | jsonify }}</script>

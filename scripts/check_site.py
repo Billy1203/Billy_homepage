@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Check a built Jekyll site; optionally compare routes/resources with an old build.
+
+Usage: python3 scripts/check_site.py _site [--baseline /tmp/billy-baseline]
+Uses only the Python standard library. Browser interactions need separate checks.
+"""
+import argparse
+import hashlib
+import html
+import json
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urljoin, urlsplit
+from zoneinfo import ZoneInfo
+
+
+class Page(HTMLParser):
+    def __init__(self, source):
+        super().__init__(convert_charrefs=True)
+        self.links = []
+        self.feed(source)
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        for key in ("href", "src", "poster"):
+            if attrs.get(key):
+                self.links.append(attrs[key])
+
+
+def missing_links(root):
+    missing = set()
+    for path in root.rglob("*.html"):
+        relative = path.relative_to(root).as_posix()
+        route = "/" + relative.removesuffix("index.html")
+        for link in Page(path.read_text()).links:
+            parsed = urlsplit(link)
+            if parsed.scheme or parsed.netloc or not parsed.path:
+                continue
+            resolved = unquote(urlsplit(urljoin(route, link)).path).lstrip("/")
+            target = root / resolved
+            if not (target.is_file() or (target / "index.html").is_file() or target.with_suffix(".html").is_file()):
+                missing.add((relative, link))
+    return missing
+
+
+def check(root, baseline=None):
+    assert root.is_dir(), f"Build first: {root} is missing"
+    for route in ("index.html", "about/index.html", "cv/index.html", "publications/index.html", "plogs/index.html", "projects/index.html"):
+        assert (root / route).is_file(), f"Missing direct page: {route}"
+    home = (root / "index.html").read_text()
+    def embedded_json(identifier):
+        match = re.search(r'<script\b[^>]*id="' + identifier + r'"[^>]*>(.*?)</script>', home, re.S)
+        assert match, f"Missing rendered configuration: {identifier}"
+        return json.loads(match.group(1))
+    assert 'id="desk-canvas"' not in home and 'desk-scene3d' not in home
+    assert 'class="about-section' not in home and 'class="page__footer"' not in home
+    about = (root / "about/index.html").read_text()
+    assert 'class="about-section' in about and 'Multi-sensor fusion' in about
+    assert '<pre><code>&lt;div' not in about, "Profile HTML must not be displayed as a Markdown code block"
+    for asset in ("studio-day", "studio-night", "studio-portrait", "studio-portrait-night"):
+        assert (root / "images" / (asset + ".webp")).stat().st_size > 10000, f"Missing illustration: {asset}"
+    for key, url in {"about": "/about/", "cv": "/cv/", "footprint": "/plogs/", "publications": "/publications/", "projects": "/projects/"}.items():
+        assert f'class="studio-link studio-link--{key}" href="{url}"' in home, f"Missing direct desk link: {url}"
+    zones = re.findall(r'<time data-zone="([^"]+)"', home)
+    assert zones and zones[0] == "Asia/Shanghai"
+    for zone in zones:
+        ZoneInfo(zone)
+    assert all(line["en"] and line["zh"] for line in embedded_json("desk-cat-lines"))
+    music = embedded_json("desk-music-data")
+    assert len(music["tracks"]) == 3
+    for track in music["tracks"]:
+        assert (root / track["src"].lstrip("/")).stat().st_size > 10000, f"Audio asset missing/empty: {track['src']}"
+    assert 'preload="none"' in home and '<audio' in home and ' autoplay' not in home
+    publications = html.unescape((root / "publications/index.html").read_text())
+    for author in ("Bai, N., Wang, L., Xue, Y.", "Bai, N.*, Xue, Y.*, Chen, S.", "Huang, T.*, Xue, Y.*, Xue, Z."):
+        assert author in publications, f"Original author sequence missing: {author}"
+    assert publications.count('class="archive__item-resources"') == 3, "Only the three supplied paper links should appear"
+    assert publications.count('class="archive__item"') == 6, "All six publications should remain"
+    cv = (root / "cv/index.html").read_text()
+    for retained in ("1tV_HWoPmH-wsyAeUMnmPxYyeKQkzrKXr", "12dN7NmfRKN15DTnfJHXymp1JYTjOoXcu", "Jabbr", "Boundary.AI", "Teaching Assistant", "130+"):
+        assert retained in cv, f"Original CV information/link missing: {retained}"
+    previous_missing = missing_links(baseline) if baseline else set()
+    new_missing = missing_links(root) - previous_missing
+    assert not new_missing, "Broken local links:\n" + "\n".join(f"  {page}: {link}" for page, link in sorted(new_missing))
+    if baseline:
+        for old in baseline.rglob("*.html"):
+            relative = old.relative_to(baseline)
+            assert (root / relative).is_file(), f"Existing route lost: {relative}"
+        for old in (baseline / "files").iterdir():
+            if old.is_file():
+                current = root / "files" / old.name
+                assert current.is_file(), f"Existing download lost: {old.name}"
+                assert hashlib.sha256(old.read_bytes()).digest() == hashlib.sha256(current.read_bytes()).digest(), f"Existing download changed: {old.name}"
+    print(f"PASS: full-screen homepage, separate profile, day/night illustrations, direct routes, 6 publications, author order, resume links and local assets ({len(list(root.rglob('*.html')))} HTML pages).")
+    if baseline:
+        print("PASS: all baseline HTML routes and downloadable files preserved.")
+        if previous_missing:
+            print(f"NOTE: {len(previous_missing)} baseline broken links were excluded from regression failures.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("build", nargs="?", default="_site", type=Path)
+    parser.add_argument("--baseline", type=Path)
+    args = parser.parse_args()
+    check(args.build.resolve(), args.baseline.resolve() if args.baseline else None)

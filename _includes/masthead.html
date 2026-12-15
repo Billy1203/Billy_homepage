@@ -1,95 +1,39 @@
-{% include base_path %}
-{% assign mobile_menu_label = "Navigation" %}
-{% assign mobile_menu_label_zh = "导航" %}
-{% assign mobile_menu_short_label = "Nav" %}
-{% assign mobile_menu_short_label_zh = "导航" %}
-{% for link in site.data.navigation.main %}
-  {% if link.url != '/' and page.url contains link.url %}
-    {% assign mobile_menu_label = link.title %}
-    {% assign mobile_menu_label_zh = link.title_zh | default: link.title %}
-    {% assign mobile_menu_short_label = link.title_short | default: link.title %}
-    {% assign mobile_menu_short_label_zh = link.title_short_zh | default: link.title_zh | default: link.title %}
-  {% endif %}
-{% endfor %}
-
-<div class="masthead">
-  <div class="masthead__inner-wrap">
-    <div class="masthead__menu">
-      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
-        <div class="greedy-nav__brand{% if page.url == '/' or page.url == '/index.html' %} selected{% endif %}">
-          <a href="{{ '/' | relative_url }}">
-            <img
-              class="greedy-nav__brand-mark"
-              src="{{ '/images/site-mark.svg' | relative_url }}"
-              alt=""
-              aria-hidden="true"
-              decoding="async"
-            >
-            {% include i18n-text.html en=site.title zh=site.title_zh class="greedy-nav__brand-label" %}
-          </a>
-        </div>
-        <div class="greedy-nav__primary">
-          <ul class="greedy-nav__links">
-            {% for link in site.data.navigation.main %}
-              {% if link.url contains 'http' %}
-                {% assign link_href = link.url %}
-              {% else %}
-                {% assign link_href = link.url | relative_url %}
-              {% endif %}
-              <li class="greedy-nav__item{% if page.url contains link.url and link.url != '/' %} selected{% endif %}">
-                <a href="{{ link_href }}">{% include i18n-text.html en=link.title zh=link.title_zh class="greedy-nav__link-label" %}</a>
-              </li>
-            {% endfor %}
-          </ul>
-          <details class="greedy-nav__mobile-menu">
-            <summary class="greedy-nav__mobile-summary">
-              {% include i18n-text.html en=mobile_menu_label zh=mobile_menu_label_zh class="greedy-nav__toggle-label greedy-nav__toggle-label--current" %}
-              {% include i18n-text.html en=mobile_menu_short_label zh=mobile_menu_short_label_zh class="greedy-nav__toggle-label greedy-nav__toggle-label--fallback" %}
-              <span class="navicon" aria-hidden="true"></span>
-            </summary>
-            <ul class="greedy-nav__mobile-links">
-              {% for link in site.data.navigation.main %}
-                {% if link.url contains 'http' %}
-                  {% assign link_href = link.url %}
-                {% else %}
-                  {% assign link_href = link.url | relative_url %}
-                {% endif %}
-                <li class="{% if page.url contains link.url and link.url != '/' %}selected{% endif %}">
-                  <a href="{{ link_href }}">{% include i18n-text.html en=link.title zh=link.title_zh class="greedy-nav__link-label" %}</a>
-                </li>
-              {% endfor %}
-            </ul>
-          </details>
-          <button
-            type="button"
-            class="greedy-nav__toggle is-hidden"
-            aria-label="Open navigation menu"
-            aria-expanded="false"
-            aria-controls="site-nav-overflow"
-            data-count="0"
-            data-open-label-en="Open navigation menu"
-            data-open-label-zh="打开导航菜单"
-            data-close-label-en="Close navigation menu"
-            data-close-label-zh="关闭导航菜单"
-          >
-            {% include i18n-text.html en="Menu" zh="菜单" class="greedy-nav__toggle-label" %}
-            <span class="navicon" aria-hidden="true"></span>
-          </button>
-          <ul id="site-nav-overflow" class="greedy-nav__hidden-links is-hidden"></ul>
-        </div>
-        <div class="greedy-nav__theme">
-          <div id="language-toggle" class="greedy-nav__language">
-            <a href="#" role="button" aria-label="Language: English; click to switch to Chinese">
-              <span class="greedy-nav__language-label">EN / 中</span>
-            </a>
-          </div>
-          <div id="theme-toggle" class="greedy-nav__theme-button">
-            <a href="#" role="button" aria-label="Toggle color theme">
-              <i id="theme-icon" class="fa-solid fa-sun" aria-hidden="true"></i>
-            </a>
-          </div>
-        </div>
-      </nav>
+{% capture site_links %}
+  {% for link in site.data.navigation.main %}
+    <li><a href="{{ link.url | relative_url }}"{% if page.url contains link.url and link.url != '/' %} aria-current="{% if page.url == link.url %}page{% else %}location{% endif %}"{% endif %}>{% include i18n-text.html en=link.title zh=link.title_zh %}</a></li>
+  {% endfor %}
+{% endcapture %}
+<header class="site-header">
+  <nav class="site-bar" aria-label="Main navigation" data-i18n-aria-label-en="Main navigation" data-i18n-aria-label-zh="主导航">
+    <a class="site-brand" href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>
+      <img src="{{ '/images/billy-pixel.svg' | relative_url }}" alt="" width="42" height="42">
+      <span>Billy Xue</span>
+    </a>
+    <ul class="site-links">{{ site_links }}</ul>
+    <div class="site-tools">
+      <div id="language-toggle">
+        <button type="button" aria-label="Switch language">
+          <span class="greedy-nav__language-label">EN / 中</span>
+        </button>
+      </div>
+      <div id="theme-toggle">
+        <button type="button" aria-label="Switch theme">
+          <svg id="theme-icon" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges">
+            <g class="icon-moon">
+              <path fill="currentColor" d="M9 2h5v2h-2v5h2v2h2v2h6v3h-1v2h-2v2h-3v2H8v-2H5v-2H3v-3H2V9h1V6h2V4h4z"/>
+              <path fill="#ffcf61" d="M8 5h2v5h2v2h2v2h2v1h4v1h-2v2h-3v2H9v-2H6v-2H5v-2H4v-4h1V7h2V6h1z"/>
+              <path fill="currentColor" d="M18 2h1v2h2v1h-2v2h-1V5h-2V4h2z"/>
+            </g>
+            <g class="icon-sun" fill="#ffd46e">
+              <path d="M9 6h6v1h2v2h1v6h-1v2h-2v1H9v-1H7v-2H6V9h1V7h2zM11 0h2v4h-2zm0 20h2v4h-2zM0 11h4v2H0zm20 0h4v2h-4zM3 3h2v1h1v2H4V5H3zm16 0h2v2h-1v1h-2V4h1zM3 19h1v-1h2v2H5v1H3zm15-1h2v1h1v2h-2v-1h-1z"/>
+            </g>
+          </svg>
+        </button>
+      </div>
+      <details class="site-menu">
+        <summary aria-label="Menu" data-i18n-aria-label-en="Menu" data-i18n-aria-label-zh="菜单"><span></span></summary>
+        <ul>{{ site_links }}</ul>
+      </details>
     </div>
-  </div>
-</div>
+  </nav>
+</header>

@@ -1,0 +1,17 @@
+# IANA time zones, with the home city first.
+clocks:
+  - city: Shenzhen
+    city_zh: 深圳
+    timezone: Asia/Shanghai
+  - city: London
+    city_zh: 伦敦
+    timezone: Europe/London
+  - city: New York
+    city_zh: 纽约
+    timezone: America/New_York
+routes:
+  about: /about/
+  cv: /cv/
+  publications: /publications/
+  projects: /projects/
+  footprint: /plogs/

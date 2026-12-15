@@ -45,6 +45,15 @@
       document.documentElement.removeAttribute('data-theme');
     }
     document.documentElement.style.colorScheme = theme;
+    {% if page.layout == 'studio' %}
+    var scene = document.createElement('link');
+    scene.rel = 'preload';
+    scene.as = 'image';
+    var portrait = window.matchMedia('(max-aspect-ratio: 4/5)').matches;
+    var variant = portrait ? (theme === 'dark' ? 'portrait-night' : 'portrait') : (theme === 'dark' ? 'night' : 'day');
+    scene.href = {{ '/images/studio-' | relative_url | jsonify }} + variant + '.webp';
+    document.head.appendChild(scene);
+    {% endif %}
 
     if (storedFontPreset && storedFontPreset !== 'default') {
       document.documentElement.setAttribute('data-font-preset', storedFontPreset);

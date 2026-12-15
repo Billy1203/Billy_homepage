@@ -20,8 +20,10 @@
       avatar.setAttribute('role', 'button');
       avatar.setAttribute('tabindex', '0');
       avatar.setAttribute('draggable', 'false');
-      avatar.setAttribute('aria-label', 'Shuffle portrait and palette');
-      avatar.setAttribute('title', 'Shuffle portrait and palette');
+      var language = document.documentElement.getAttribute('data-language') === 'zh' ? 'zh' : 'en';
+      var label = avatar.getAttribute('data-i18n-aria-label-' + language) || avatar.alt;
+      avatar.setAttribute('aria-label', label);
+      avatar.setAttribute('title', label);
     });
   }
 

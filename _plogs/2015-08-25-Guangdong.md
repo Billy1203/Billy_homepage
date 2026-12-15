@@ -8,6 +8,13 @@ venue_zh: "南方科技大学"
 location: "Shenzhen, Guangdong, China"
 location_zh: "中国广东深圳"
 excerpt_zh: "第一次和父母一起来广东。"
---- 
+excerpt: "My first visit to Guangdong, with my parents."
+---
 
-It was my first time came to Guangdong with my parents.
+<div class="lang-en" markdown="1">
+It was my first time visiting Guangdong with my parents.
+</div>
+
+<div class="lang-zh" markdown="1">
+这是我第一次和父母一起来广东。
+</div>

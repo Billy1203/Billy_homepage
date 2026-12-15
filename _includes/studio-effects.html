@@ -1,0 +1,22 @@
+<div class="coffee-splashes" hidden aria-hidden="true"></div>
+<button type="button" class="coffee-clean studio-control" hidden>
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+    <path d="M2 15l7-9 8 5-5 7H2v-3Zm0 0 9 1 5-6M14 2v5m-2.5-2.5h5M5 3v4M3 5h4"/>
+  </svg>
+  {% include i18n-text.html en="Wipe clean" zh="擦干净" %}
+</button>
+
+<div class="studio-exit" aria-hidden="true" hidden>
+  <div class="studio-transition">
+    {% include studio-camera.html %}
+    <img class="studio-avatar" src="{{ '/images/billy-pixel.svg' | relative_url }}" alt="">
+    {% assign paper = site.publications | where: 'permalink', '/publication/2025-06-22-IROS' | first %}
+    <div class="studio-book">
+      <div>
+        <small>{{ paper.venue }} · {{ paper.date | date: '%Y' }}</small>
+        <strong>{% include i18n-text.html en=paper.title zh=paper.title_zh %}</strong>
+      </div>
+      <div><img loading="lazy" decoding="async" src="{{ '/files/Surfel_figure1.jpeg' | relative_url }}" alt=""></div>
+    </div>
+  </div>
+</div>

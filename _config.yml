@@ -14,8 +14,9 @@ title_separator          : "-"
 name                     : &name "Yiheng XUE"
 description              : &description "Robotics perception, computer vision, tactile sensing, V-SLAM, and product-facing AI engineering."
 url                      : "https://yihengxue.com"
+baseurl                  : ""
 repository               : "Billy1203/Billy_homepage"
-asset_version            : "2026-07-21"
+asset_version            : "2026-12-15-desk-effects"
 
 # Site Author - The following control what appear as part of the author content on the side bar.
 #               If a field is blank the icon and link will not appear, otherwise it will be shown.
@@ -23,6 +24,8 @@ asset_version            : "2026-07-21"
 author:
   # Biographic information
   avatar           : "yiheng_image2.webp"
+  avatar_label     : "Shuffle portrait and palette"
+  avatar_label_zh  : "切换肖像与配色"
   avatar_options   :
     - "yiheng_image2.webp"
     - "yiheng_image.webp"
@@ -177,13 +180,19 @@ exclude:
   - LICENSE
   - README
   - Rakefile
+  - assets/audio/README.md
   - assets/js/_main.js
   - assets/js/plugins
+  # Retain the earlier WebGL sources locally without publishing the unused runtime.
+  - assets/js/desk-character.js
+  - assets/js/desk-scene3d.js
   - assets/js/vendor
   - config
   - gulpfile.js
   - log
   - node_modules
+  - scripts
+  - tests
   - package-lock.json
   - package.json
   - tmp

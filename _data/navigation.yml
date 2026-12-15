@@ -1,5 +1,11 @@
 # main links links
 main:
+  - title: "About"
+    title_zh: "关于"
+    title_short: "About"
+    title_short_zh: "关于"
+    url: /about/
+
   - title: "CV"
     title_zh: "履历"
     title_short: "CV"
@@ -19,7 +25,7 @@ main:
     url: /projects/
 
   - title: "Footprints"
-    title_zh: "杂文"
+    title_zh: "足迹"
     title_short: "plog"
-    title_short_zh: "杂文"
+    title_short_zh: "足迹"
     url: /plogs/

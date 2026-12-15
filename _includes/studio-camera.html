@@ -1,0 +1,61 @@
+<svg class="studio-camera" viewBox="0 0 480 320" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="camera-aluminium">
+      <stop stop-color="#8e8986"/><stop offset=".04" stop-color="#f3e7d9"/><stop offset=".24" stop-color="#beb9b7"/>
+      <stop offset=".6" stop-color="#f9f1df"/><stop offset=".94" stop-color="#cec9c0"/><stop offset="1" stop-color="#817d83"/>
+    </linearGradient>
+    <radialGradient id="camera-glass" cx=".37" cy=".23" r=".78">
+      <stop stop-color="#829598"/><stop offset=".33" stop-color="#304559"/><stop offset=".8" stop-color="#111827"/><stop offset="1" stop-color="#785d47"/>
+    </radialGradient>
+    <pattern id="camera-grain" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="#252833"/>
+      <path d="M0 2l2-2m1 5 2-2" stroke="#393c45" stroke-width="1.5"/>
+    </pattern>
+    <g id="camera-body" stroke="#171c26" stroke-width="5" stroke-linejoin="round">
+      <path fill="url(#camera-aluminium)" d="M45 41V22h57v19m23 0V26h41v15m36 0V19h70v22m111 0V22h50v19"/>
+      <path d="M51 23h45m296 0h31" stroke="#44414b" stroke-dasharray="2 4" stroke-width="9"/>
+      <rect x="10" y="93" width="460" height="33" rx="9" fill="url(#camera-aluminium)"/>
+      <rect x="21" y="37" width="438" height="265" rx="18" fill="url(#camera-aluminium)"/>
+      <path d="M28 49h423M31 289h415" stroke="#fff6df" stroke-width="3" opacity=".8"/>
+      <rect x="21" y="100" width="438" height="182" rx="7" fill="url(#camera-grain)"/>
+      <path d="M31 104v172m416-172v172" stroke="#161923" stroke-width="10"/>
+    </g>
+  </defs>
+  <use href="#camera-body"/>
+  <g class="studio-camera__front" fill="#232531" stroke="#10141e" stroke-width="5">
+    <rect x="327" y="52" width="81" height="37" rx="5"/>
+    <rect x="337" y="58" width="61" height="25" rx="2" fill="url(#camera-glass)"/>
+    <rect x="201" y="61" width="78" height="18" rx="4" fill="#c3bab2" stroke="#555361"/>
+    <circle cx="149" cy="70" r="12" fill="#7e8995"/>
+    <circle cx="359" cy="183" r="10" fill="#e5c49c"/>
+    <circle cx="229" cy="193" r="97" fill="url(#camera-aluminium)"/>
+    <circle cx="229" cy="193" r="85" stroke-width="9" stroke-dasharray="3 4"/>
+    <circle cx="229" cy="193" r="69" stroke="#a5a1a1" stroke-width="3"/>
+    <circle cx="229" cy="193" r="53" fill="url(#camera-glass)" stroke-width="10"/>
+    <path d="M198 171q8-15 25-15m35 62-12 7" stroke="#f9ebc4" stroke-linecap="round" fill="none"/>
+  </g>
+  <g class="studio-camera__back">
+    <rect x="49" y="54" width="75" height="35" rx="6" fill="#252731"/>
+    <rect x="58" y="60" width="57" height="23" rx="3" fill="url(#camera-glass)" stroke="#090f1a" stroke-width="4"/>
+    <path d="M149 70h39m-39 7h39" stroke="#65636a" stroke-width="3" stroke-dasharray="2 4"/>
+    <rect x="360" y="59" width="68" height="20" rx="6" fill="#33313c" stroke="#141621" stroke-width="4"/>
+    <path d="M368 69h52" stroke="#99969a" stroke-dasharray="2 5" stroke-width="12"/>
+    <rect x="37" y="92" width="327" height="195" rx="9" fill="#0f131d" stroke="#494b53" stroke-width="3"/>
+    <image href="{{ '/images/pics/img2.webp' | relative_url }}" x="48" y="103" width="305" height="172" preserveAspectRatio="xMidYMid slice"/>
+    <g fill="#fffaf0" font-family="Pixelify, monospace" font-size="14">
+      <rect x="48" y="103" width="305" height="25" fill="#111721" opacity=".64"/>
+      <path d="M60 109v13l10-6.5zM328 113h10v5h-10zM342 114h2v3h-2z"/>
+      <text x="78" y="120">SHENZHEN</text>
+      <path d="M325 111h16v9h-16zM64 151v-9h10m253 0h10v9m-273 96v10h10m253 0h10v-10" fill="none" stroke="#fffaf0" stroke-width="2"/>
+    </g>
+    <g fill="#363a47" stroke="#101521" stroke-width="4">
+      <circle cx="402" cy="129" r="12"/>
+      <circle cx="402" cy="195" r="34"/>
+      <circle cx="402" cy="195" r="16" fill="#222734"/>
+      <rect x="380" y="247" width="44" height="14" rx="7"/>
+    </g>
+    <path d="M399 124v10l8-5zM398 172l4-5 4 5zm0 46 4 5 4-5zm-18-27-5 4 5 4zm44 0 5 4-5 4z" fill="#e7decb"/>
+    <path d="M393 191h3v-3h5v3h3v-3h5v3h3v6h-3v3h-3v3h-6v-3h-3v-3h-4z" fill="#eaa083"/>
+    <circle cx="312" cy="71" r="5" fill="#71be95" stroke="#3d4346" stroke-width="2"/>
+  </g>
+</svg>

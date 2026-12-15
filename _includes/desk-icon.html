@@ -1,0 +1,37 @@
+<svg class="desk-icon" viewBox="0 0 20 20" aria-hidden="true" shape-rendering="crispEdges">
+{% case include.name %}
+  {% when 'about' %}
+    <path fill="#202a3d" d="M3 3h5v1h1v1h2V4h1V3h5v1h1v1h1v6h-2v2h-2v2h-2v2h-2v1H9v-1H7v-2H5v-2H3v-2H1V5h1V4h1z"/>
+    <path fill="#fb5857" d="M3 5h5v2h4V5h5v6h-2v2h-2v2h-2v1H9v-1H7v-2H5v-2H3z"/>
+    <path fill="#fff4d5" d="M4 6h3v1H5v2H4z"/>
+  {% when 'projects' %}
+    <path fill="#142c41" d="M1 3h7v1h2v1h8v1h1v10h-1v1H2v-1H1z"/>
+    <path fill="#ee9935" d="M2 4h5v1h2v1h9v2H2z"/>
+    <path fill="#ffcf50" d="M2 9h16v6H2z"/>
+    <path fill="#ffed94" d="M2 8h16v2H2z"/>
+  {% when 'publications' %}
+    <path fill="#142c41" d="M1 3h7v1h4V3h7v13h-7v1H8v-1H1z"/>
+    <path fill="#69b9d7" d="M2 4h6v1h1v10H8v-1H2zm16 0h-6v1h-1v10h1v-1h6z"/>
+    <path fill="#def5ea" d="M3 4h5v1h1v8H8v-1H3zm14 0h-5v1h-1v8h1v-1h5z"/>
+    <path fill="#437298" d="M4 6h4v1H4zm0 3h4v1H4zm8-3h4v1h-4zm0 3h4v1h-4z"/>
+  {% when 'cv' %}
+    <path fill="#172b40" d="M3 1h10v2h2v2h2v14H3z"/>
+    <path fill="#c7e6ee" d="M5 2h7v5h4v10H5z"/>
+    <path fill="#fffdf3" d="M5 2h6v6h4v8H5z"/>
+    <path fill="#528fa1" d="M6 4h4v3H6zm0 5h8v1H6zm0 3h8v1H6zm0 2h5v1H6z"/>
+  {% when 'footprint' %}
+    <path fill="#172b40" d="M2 5h4V3h7v2h5v1h1v10h-1v1H2v-1H1V6h1z"/>
+    <path fill="#77a5a6" d="M2 7h16v8H2z"/>
+    <path fill="#ffcc6b" d="M2 6h16v2H2zm5-2h5v2H7z"/>
+    <path fill="#172b40" d="M8 7h4v1h1v1h1v4h-1v1h-1v1H8v-1H7v-1H6V9h1V8h1z"/>
+    <path fill="#dcf7fa" d="M8 9h4v4H8zm7-2h2v2h-2z"/>
+    <path fill="#356383" d="M9 10h3v3H9z"/>
+  {% when 'pin' %}
+    <path fill="#192b3e" d="M7 1h6v1h2v2h2v6h-1v2h-2v2h-1v1h-1v2h-1v2H9v-2H8v-2H7v-1H6v-2H4v-2H3V4h2V2h2z"/>
+    <path fill="#ff7048" d="M7 3h6v1h2v6h-1v1h-1v2h-2v2H9v-2H7v-2H6v-1H5V4h2z"/>
+    <path fill="#ffeed0" d="M8 5h4v4H8z"/>
+  {% when 'star' %}
+    <path fill="#213249" d="M9 0h2v4h2v3h3v1h3v3h-3v1h-3v3h-2v4H9v-4H7v-3H4v-1H1V8h3V7h3V4h2z"/>
+    <path fill="#ffcd4e" d="M9 5h2v3h2v1h3v1h-3v1h-2v3H9v-3H7v-1H4V9h3V8h2z"/>
+{% endcase %}
+</svg>
