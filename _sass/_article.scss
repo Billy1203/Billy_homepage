@@ -26,7 +26,7 @@ body:not(.page-home) #main.article-reader {
     max-width: none;
     font-size: clamp(1.7rem, 3.3vw, 2.4rem);
     line-height: 1.17;
-    text-wrap: pretty;
+    text-wrap: balance;
     letter-spacing: -.03em;
   }
   .page__reader-actions, .article-meta, .article-authors, .article-context,
