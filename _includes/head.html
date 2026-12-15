@@ -18,16 +18,10 @@
   document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
   (function() {
     var storedTheme = null;
-    var storedFontPreset = null;
-    var storedReadingDensity = null;
     try {
       storedTheme = localStorage.getItem('theme');
-      storedFontPreset = localStorage.getItem('font-preset');
-      storedReadingDensity = localStorage.getItem('reading-density');
     } catch (error) {
       storedTheme = null;
-      storedFontPreset = null;
-      storedReadingDensity = null;
     }
 
     if (storedTheme !== 'dark' && storedTheme !== 'light' && storedTheme !== 'system') {
@@ -55,17 +49,25 @@
     document.head.appendChild(scene);
     {% endif %}
 
-    if (storedFontPreset && storedFontPreset !== 'default') {
-      document.documentElement.setAttribute('data-font-preset', storedFontPreset);
-    } else {
-      document.documentElement.removeAttribute('data-font-preset');
+    {% unless page.layout == 'studio' %}
+    function restoreReading() {
+      try {
+        var font = localStorage.getItem('font-preset');
+        if (['editorial', 'georgia', 'scholar', 'studio'].indexOf(font) !== -1) font = 'serif';
+        function restore(name, value, allowed) {
+          if (allowed.indexOf(value) !== -1) document.documentElement.setAttribute(name, value);
+          else document.documentElement.removeAttribute(name);
+        }
+        restore('data-reading-font', font, ['serif', 'comfortaa']);
+        restore('data-reading-size', localStorage.getItem('reading-size'), ['90', '115', '130']);
+        restore('data-reading-leading', localStorage.getItem('reading-density'), ['compact', 'relaxed', 'wide']);
+      } catch (error) {}
     }
-
-    if (storedReadingDensity && storedReadingDensity !== 'balanced') {
-      document.documentElement.setAttribute('data-reading-density', storedReadingDensity);
-    } else {
-      document.documentElement.removeAttribute('data-reading-density');
-    }
+    restoreReading();
+    window.addEventListener('pageshow', function(event) {
+      if (event.persisted) restoreReading();
+    });
+    {% endunless %}
   })();
 </script>
 

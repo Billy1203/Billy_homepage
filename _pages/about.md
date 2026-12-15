@@ -74,10 +74,10 @@ redirect_from:
   </div>
 
   <h2>{% include i18n-text.html en="Research and practice" zh="研究与实践" %}</h2>
-  <p>{% include i18n-text.html
-    en="Multi-sensor fusion helped us track unmanned boats (<em>Ocean Engineering</em>). We also studied how to recognize textures by touch (<em>Nature Communications</em>) and measure pressure (<em>ACS Nano</em>). My work on synthesizing new views of driving scenes was accepted at IROS."
-    zh="我的研究包括用多传感器跟踪无人艇（<em>Ocean Engineering</em>）、通过触觉辨识纹理（<em>Nature Communications</em>），以及测量压力（<em>ACS Nano</em>）。我参与的大规模驾驶场景新视角合成工作也被 IROS 接收。"
-  %}</p>
+  <p>
+    <span class="lang-en">I worked on <a href="{{ '/publications/2024-09-04-OE' | relative_url }}">tracking unmanned boats</a> with cameras, LiDAR, GPS and an IMU. In tactile sensing, we investigated how to <a href="{{ '/publication/2023-11-14-NC' | relative_url }}">distinguish textile textures</a> with a single fingertip sensor and how to <a href="{{ '/publication/2022-03-02-ACSNano' | relative_url }}">measure pressure up to 485 kPa</a>. Our work on <a href="{{ '/publication/2025-06-22-IROS' | relative_url }}">novel view synthesis for driving scenes</a> was accepted for an oral presentation at IROS 2025.</span>
+    <span class="lang-zh">在水面跟踪任务中，我们融合相机、激光雷达、GPS 和 IMU 的数据，<a href="{{ '/publications/2024-09-04-OE' | relative_url }}">让无人艇持续跟踪目标</a>。在触觉感知方面，我们研究了如何用单个指尖传感器<a href="{{ '/publication/2023-11-14-NC' | relative_url }}">辨别织物纹理</a>，以及如何让柔性传感器<a href="{{ '/publication/2022-03-02-ACSNano' | relative_url }}">在高达 485 kPa 的压力下保持线性响应</a>。我们关于<a href="{{ '/publication/2025-06-22-IROS' | relative_url }}">驾驶场景新视角合成</a>的工作被 IROS 2025 接收，并入选口头报告。</span>
+  </p>
   <p>{% include i18n-text.html
     en="As an AI industry analyst, I got to know more than 100 startups. Those conversations still shape how I judge which research ideas are ready to use in a product."
     zh="做 AI 产业分析师时，我接触了 100 多家创业公司。如今判断一项研究是否适合用在产品里，我仍会想起当时的交流。"
@@ -94,182 +94,26 @@ redirect_from:
 
 <h2>{% include i18n-text.html en="News" zh="动态" %}</h2>
 
-<section
-  class="about-news"
-  aria-label="News timeline"
-  data-i18n-aria-label-en="News timeline"
-  data-i18n-aria-label-zh="动态时间线">
+{% assign updates = site.data.news | sort: 'date' | reverse %}
+<section class="about-news" aria-label="News timeline" data-i18n-aria-label-en="News timeline" data-i18n-aria-label-zh="动态时间线">
   <div class="about-news__list" role="list">
-    <article class="about-news__item about-news__item--move" data-news-card role="listitem">
-      <div class="about-news__pin" aria-hidden="true"></div>
-      <div class="about-news__bubble">
-        <div class="about-news__meta">
-          <span class="about-news__date">2025-09</span>
-          <span class="about-news__tag">{% include i18n-text.html en="Role" zh="新角色" %}</span>
-        </div>
-        <p class="about-news__text">{% include i18n-text.html
-          en="Joined Jabbr as an AI Algorithm Engineer."
-          zh="加入 Jabbr，担任 AI 算法工程师。"
-        %}</p>
-      </div>
-    </article>
-
-    <article class="about-news__item about-news__item--paper" data-news-card role="listitem">
-      <div class="about-news__pin" aria-hidden="true"></div>
-      <div class="about-news__bubble">
-        <div class="about-news__meta">
-          <span class="about-news__date">2025-06</span>
-          <span class="about-news__tag">{% include i18n-text.html en="Paper" zh="论文" %}</span>
-        </div>
-        <p class="about-news__text">{% include i18n-text.html
-          en="One paper accepted to IROS 2025 as an oral presentation."
-          zh="一篇论文被 IROS 2025 接收，并获 oral presentation。"
-        %}</p>
-      </div>
-    </article>
+    {% for item in updates limit:2 %}{% include news-item.html %}{% endfor %}
   </div>
-
-  <details class="about-news__archive">
-    <summary class="about-news__archive-summary">
-      {% include i18n-text.html en="More updates" zh="更多动态" %}
-    </summary>
-    <div class="about-news__list about-news__list--archive" role="list">
-    <article class="about-news__item about-news__item--pivot" data-news-card role="listitem">
-      <div class="about-news__pin" aria-hidden="true"></div>
-      <div class="about-news__bubble">
-        <div class="about-news__meta">
-          <span class="about-news__date">2025-04</span>
-          <span class="about-news__tag">{% include i18n-text.html en="Pivot" zh="调整" %}</span>
-        </div>
-        <p class="about-news__text">{% include i18n-text.html
-          en="Overseas PhD enrollment plans changed because of research-background review constraints."
-          zh="由于研究背景审查相关限制，海外 PhD 入学计划发生调整。"
-        %}</p>
+  {% if updates.size > 2 %}
+    <details class="about-news__archive">
+      <summary class="about-news__archive-summary">
+        {% include i18n-text.html en="Earlier updates" zh="更早动态" %} ({{ updates.size | minus: 2 }})
+      </summary>
+      <div class="about-news__list about-news__list--archive" role="list">
+        {% for item in updates offset:2 %}{% include news-item.html %}{% endfor %}
       </div>
-    </article>
-
-    <article class="about-news__item about-news__item--offer" data-news-card role="listitem">
-      <div class="about-news__pin" aria-hidden="true"></div>
-      <div class="about-news__bubble">
-        <div class="about-news__meta">
-          <span class="about-news__date">2025-03</span>
-          <span class="about-news__tag">{% include i18n-text.html en="Offers" zh="Offer" %}</span>
-        </div>
-        <p class="about-news__text">{% include i18n-text.html
-          en="Received multiple fully funded PhD offers in robotics."
-          zh="获得多个机器人方向全额资助 PhD offer。"
-        %}</p>
-      </div>
-    </article>
-
-    <article class="about-news__item about-news__item--move" data-news-card role="listitem">
-      <div class="about-news__pin" aria-hidden="true"></div>
-      <div class="about-news__bubble">
-        <div class="about-news__meta">
-          <span class="about-news__date">2024-12</span>
-          <span class="about-news__tag">{% include i18n-text.html en="Role" zh="新职位" %}</span>
-        </div>
-        <p class="about-news__text">{% include i18n-text.html
-          en="Joined OMOway and worked on V-SLAM, visual localization, odometry,
-          and map building for its first product."
-          zh="加入 OMOway，参与首款产品的 V-SLAM、视觉定位、里程计与地图构建。"
-        %}</p>
-      </div>
-    </article>
-
-    <article class="about-news__item about-news__item--pivot" data-news-card role="listitem">
-      <div class="about-news__pin" aria-hidden="true"></div>
-      <div class="about-news__bubble">
-        <div class="about-news__meta">
-          <span class="about-news__date">2024-11</span>
-          <span class="about-news__tag">{% include i18n-text.html en="Update" zh="进展" %}</span>
-        </div>
-        <p class="about-news__text">{% include i18n-text.html
-          en="PhD enrollment did not proceed because of ATAS review issues."
-          zh="由于 ATAS 审查问题，PhD 入学未能继续推进。"
-        %}</p>
-      </div>
-    </article>
-
-    <article class="about-news__item about-news__item--paper" data-news-card role="listitem">
-      <div class="about-news__pin" aria-hidden="true"></div>
-      <div class="about-news__bubble">
-        <div class="about-news__meta">
-          <span class="about-news__date">2024-05</span>
-          <span class="about-news__tag">{% include i18n-text.html en="Paper" zh="论文" %}</span>
-        </div>
-        <p class="about-news__text">{% include i18n-text.html
-          en="One paper accepted by Ocean Engineering."
-          zh="一篇论文被 Ocean Engineering 接收。"
-        %}</p>
-      </div>
-    </article>
-
-    <article class="about-news__item about-news__item--offer" data-news-card role="listitem">
-      <div class="about-news__pin" aria-hidden="true"></div>
-      <div class="about-news__bubble">
-        <div class="about-news__meta">
-          <span class="about-news__date">2024-04</span>
-          <span class="about-news__tag">{% include i18n-text.html en="Offers" zh="Offer" %}</span>
-        </div>
-        <p class="about-news__text">{% include i18n-text.html
-          en="Received multiple fully funded PhD offers in robotics, spanning manipulation,
-          arm control, tactile perception, and imitation learning."
-          zh="获得多个机器人方向全额资助 PhD offer，
-          涉及操作、机械臂控制、触觉感知和模仿学习。"
-        %}</p>
-      </div>
-    </article>
-
-    <article class="about-news__item about-news__item--role" data-news-card role="listitem">
-      <div class="about-news__pin" aria-hidden="true"></div>
-      <div class="about-news__bubble">
-        <div class="about-news__meta">
-          <span class="about-news__date">2024-03</span>
-          <span class="about-news__tag">{% include i18n-text.html en="Role" zh="新职位" %}</span>
-        </div>
-        <p class="about-news__text">{% include i18n-text.html
-          en="Returned to Shenzhen and joined Boundary AI to work on VSLAM systems."
-          zh="回到深圳，加入 Boundary AI 从事 VSLAM 系统研发。"
-        %}</p>
-      </div>
-    </article>
-
-    <article class="about-news__item about-news__item--degree" data-news-card role="listitem">
-      <div class="about-news__pin" aria-hidden="true"></div>
-      <div class="about-news__bubble">
-        <div class="about-news__meta">
-          <span class="about-news__date">2024-02</span>
-          <span class="about-news__tag">{% include i18n-text.html en="Degree" zh="学位" %}</span>
-        </div>
-        <p class="about-news__text">{% include i18n-text.html
-          en="Graduated with M.Res. Distinction and received the Best Overall Master Student award,
-          ranked 1st among 80+ students."
-          zh="以 Distinction 完成 M.Res. 学位，并获得 Best Overall Master Student，
-          80 余名学生中排名第 1。"
-        %}</p>
-      </div>
-    </article>
-
-    <article class="about-news__item about-news__item--paper" data-news-card role="listitem">
-      <div class="about-news__pin" aria-hidden="true"></div>
-      <div class="about-news__bubble">
-        <div class="about-news__meta">
-          <span class="about-news__date">2023-11</span>
-          <span class="about-news__tag">{% include i18n-text.html en="Paper" zh="论文" %}</span>
-        </div>
-        <p class="about-news__text">{% include i18n-text.html
-          en="One paper accepted by Nature Communications."
-          zh="一篇论文被 Nature Communications 接收。"
-        %}</p>
-      </div>
-    </article>
-    </div>
-  </details>
+    </details>
+  {% endif %}
 </section>
 
 <div class="visitor-stats">
   <a class="visitor-counter-shell" href="https://s01.flagcounter.com/more/ylM7/" target="_blank" rel="noopener" aria-label="{{ page.desk.visitor_label.en }}" data-i18n-aria-label-en="{{ page.desk.visitor_label.en }}" data-i18n-aria-label-zh="{{ page.desk.visitor_label.zh }}">
+    <span class="visitor-label">{% include i18n-text.html en="Visitor countries ↗" zh="访客地区统计 ↗" %}</span>
     <img
       class="visitor-counter js-theme-image" alt=""
       src="https://s01.flagcounter.com/count2/ylM7/bg_F7F1E6/txt_23313D/border_D8CBB7/columns_4/maxflags_8/viewers_0/labels_0/pageviews_0/"

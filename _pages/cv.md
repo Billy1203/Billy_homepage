@@ -19,8 +19,7 @@ resume_zh_label_zh: "查看简历 · 中文"
 ---
 
 <header class="cv-introduction">
-  <h2>{% include i18n-text.html en=site.author.name zh=site.author.name_zh %}</h2>
-  <p class="cv-introduction__role">{% include i18n-text.html en=site.author.slogan zh=site.author.slogan_zh %}</p>
+  <h2 class="cv-print-name">{% include i18n-text.html en=site.author.name zh=site.author.name_zh %}</h2>
   <p>{% include i18n-text.html en=page.intro zh=page.intro_zh %}</p>
 </header>
 
@@ -28,6 +27,13 @@ resume_zh_label_zh: "查看简历 · 中文"
   <a class="btn btn--primary" href="https://drive.google.com/file/d/1tV_HWoPmH-wsyAeUMnmPxYyeKQkzrKXr/preview" target="_blank" rel="noopener">{% include i18n-text.html en=page.resume_label zh=page.resume_label_zh %}</a>
   <a class="btn btn--inverse" href="https://drive.google.com/file/d/12dN7NmfRKN15DTnfJHXymp1JYTjOoXcu/preview" target="_blank" rel="noopener">{% include i18n-text.html en=page.resume_zh_label zh=page.resume_zh_label_zh %}</a>
 </div>
+
+<nav class="cv-jump" aria-label="CV sections" data-i18n-aria-label-en="CV sections" data-i18n-aria-label-zh="履历章节">
+  <a href="#education">{% include i18n-text.html en="Education" zh="教育" %}</a>
+  <a href="#experience">{% include i18n-text.html en="Experience" zh="工作" %}</a>
+  <a href="#skills">{% include i18n-text.html en="Skills" zh="技能" %}</a>
+  <a href="#publications">{% include i18n-text.html en="Papers" zh="论文" %}</a>
+</nav>
 
 <section id="education" class="cv-section">
   <div class="lang-en">
@@ -457,7 +463,8 @@ resume_zh_label_zh: "查看简历 · 中文"
   <div class="cv-pubs">
     <div class="entries-list">
       <ol class="archive cv-ordered">
-        {% for post in site.publications reversed %}
+        {% assign papers = site.publications | sort: "date" | reverse %}
+        {% for post in papers %}
           {% include archive-single-cv.html type="list" %}
         {% endfor %}
       </ol>

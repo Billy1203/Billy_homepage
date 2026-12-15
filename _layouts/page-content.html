@@ -5,21 +5,12 @@ layout: default
 {% include base_path %}
 {% assign ui_text_en = site.data.ui-text.en %}
 {% assign ui_text_zh = site.data.ui-text['zh-CN'] %}
-{% assign page_back_url = "" %}
-{% assign page_back_label_en = "" %}
-{% assign page_back_label_zh = "" %}
-{% assign publication_has_status = false %}
-{% if page.status or page.status_zh %}
-  {% assign publication_has_status = true %}
-{% endif %}
-{% if page.collection == 'publications' %}
-  {% assign page_back_url = "/publications/" | relative_url %}
-  {% assign page_back_label_en = "Back to Publications" %}
-  {% assign page_back_label_zh = "返回论文列表" %}
-{% elsif page.collection == 'projects' %}
-  {% assign page_back_url = "/projects/" | relative_url %}
-  {% assign page_back_label_en = "Back to Projects" %}
-  {% assign page_back_label_zh = "返回项目列表" %}
+{% assign article_status = page.status | default: page.status_zh | strip %}
+{% assign article_venue = page.venue | default: page.venue_zh %}
+{% assign article_location = page.location | default: page.location_zh %}
+{% assign article_detail = false %}
+{% if page.collection == 'publications' or page.collection == 'projects' or page.collection == 'plogs' or page.collection == 'posts' %}
+  {% assign article_detail = true %}
 {% endif %}
 
 {% if page.header.overlay_color or page.header.overlay_image or page.header.image %}
@@ -32,100 +23,86 @@ layout: default
   {% endunless %}
 {% endif %}
 
-<div id="main" role="main"{% if page.watermark_label %} data-page-label-en="{{ page.watermark_label | strip_html | strip_newlines | escape_once }}"{% if page.watermark_label_zh %} data-page-label-zh="{{ page.watermark_label_zh | strip_html | strip_newlines | escape_once }}"{% endif %}{% endif %}>
-  {% include sidebar.html %}
+<div id="main" role="main"{% if article_detail %} class="article-reader"{% endif %}{% if page.watermark_label %} data-page-label-en="{{ page.watermark_label | strip_html | strip_newlines | escape_once }}"{% if page.watermark_label_zh %} data-page-label-zh="{{ page.watermark_label_zh | strip_html | strip_newlines | escape_once }}"{% endif %}{% endif %}>
+  {% unless article_detail %}{% include sidebar.html %}{% endunless %}
 
   <article class="page{% if page.collection %} page--{{ page.collection | slugify }}{% endif %}" itemscope itemtype="http://schema.org/CreativeWork">
     {% if page.title %}<meta itemprop="headline" content="{{ page.title | markdownify | strip_html | strip_newlines | escape_once }}">{% endif %}
     {% if page.excerpt %}<meta itemprop="description" content="{{ page.excerpt | markdownify | strip_html | strip_newlines | escape_once }}">{% endif %}
-    {% if page.date %}<meta itemprop="datePublished" content="{{ page.date | date_to_xmlschema }}">{% endif %}
+    {% if page.date and article_status == "" %}<meta itemprop="datePublished" content="{{ page.date | date_to_xmlschema }}">{% endif %}
     {% if page.modified %}<meta itemprop="dateModified" content="{{ page.modified | date_to_xmlschema }}">{% endif %}
 
     <div class="page-watermark-shell"{% if page.watermark_label %} data-page-label-en="{{ page.watermark_label | strip_html | strip_newlines | escape_once }}"{% if page.watermark_label_zh %} data-page-label-zh="{{ page.watermark_label_zh | strip_html | strip_newlines | escape_once }}"{% endif %}{% endif %}>
       <div class="page__inner-wrap{% if page.content_width == 'wide' %} page__inner-wrap--wide{% endif %}">
         {% unless page.header.overlay_color or page.header.overlay_image or page.show_page_title == false %}
           <header class="page__header{% if page.collection %} page__header--{{ page.collection | slugify }}{% endif %}">
-            {% if page.share or page_back_url != "" %}
-              <div class="page__header-topbar">
-                {% include page-header-actions.html back_url=page_back_url back_label_en=page_back_label_en back_label_zh=page_back_label_zh %}
-              </div>
+            {% if article_detail %}
+              {% include article-heading.html %}
+            {% elsif page.share %}
+              {% include page-header-actions.html %}
             {% endif %}
-            {% if page.title %}
-              {% capture page_title_en %}{{ page.title | markdownify | remove: "<p>" | remove: "</p>" }}{% endcapture %}
+            {% if page.title or page.title_zh %}
+              {% capture page_title_en %}{{ page.title | default: page.title_zh | markdownify | remove: "<p>" | remove: "</p>" }}{% endcapture %}
               {% capture page_title_zh %}{{ page.title_zh | default: page.title | markdownify | remove: "<p>" | remove: "</p>" }}{% endcapture %}
               <h1 class="page__title" itemprop="headline">{% include i18n-text.html en=page_title_en zh=page_title_zh %}</h1>
             {% endif %}
             {% if page.read_time %}
               <p class="page__meta"><i class="fa fa-clock-o" aria-hidden="true"></i> {% include read-time.html %}</p>
             {% endif %}
-          {% if page.modified %}
-            {% capture modified_date_en %}{{ page.modified | date: "%B %d, %Y" }}{% endcapture %}
-            {% capture modified_date_zh %}{{ page.modified | date: "%Y年%-m月%-d日" }}{% endcapture %}
-            <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {% include i18n-text.html en=ui_text_en.date_label zh=ui_text_zh.date_label %}</strong> {% include i18n-text.html en=modified_date_en zh=modified_date_zh %}</p>
-          {% endif %}
-          
-          {% if page.collection == 'projects' %}
-            <div class="page__subhead">
-              {% if page.type %}<span class="page__subhead-chip">{% include i18n-text.html en=page.type zh=page.type_zh %}</span>{% endif %}
-              {% if page.venue %}<span class="page__subhead-chip">{% include i18n-text.html en=page.venue zh=page.venue_zh wrapper_tag="span" variant_tag="i" %}</span>{% endif %}
-              {% if page.date %}
-                {% capture project_year %}{{ page.date | default: "1900-01-01" | date: "%Y" }}{% endcapture %}
-                <span class="page__subhead-chip">{% include i18n-text.html en=project_year zh=project_year %}</span>
+            {% if article_detail %}
+              {% if page.citation contains ' (' %}
+                <div class="article-authors">{{ page.citation | split: ' (' | first | escape }}</div>
+              {% elsif page.collection == 'plogs' or page.collection == 'posts' %}
+                <div class="article-authors" itemprop="author">{% include i18n-text.html en=site.name zh=site.author.name_zh %}</div>
               {% endif %}
-            </div>
-          {% elsif page.venue and page.date %}
-            <div class="page__subhead">
-              {% capture pub_chip_en %}Published in <i>{{ page.venue }}</i>{% endcapture %}
-              {% capture pub_chip_zh %}发表于 <i>{{ page.venue_zh | default: page.venue }}</i>{% endcapture %}
-              <span class="page__subhead-chip">{% include i18n-text.html en=pub_chip_en zh=pub_chip_zh %}</span>
-              {% capture publication_year %}{{ page.date | default: "1900-01-01" | date: "%Y" }}{% endcapture %}
-              <span class="page__subhead-chip">{% include i18n-text.html en=publication_year zh=publication_year %}</span>
-            </div>
-          {% elsif page.collection == 'publications' and publication_has_status %}
-            <div class="page__subhead">
-              <span class="page__subhead-chip">{% include i18n-text.html en=page.status zh=page.status_zh %}</span>
-              {% if page.date %}
-                {% capture publication_year %}{{ page.date | default: "1900-01-01" | date: "%Y" }}{% endcapture %}
-                <span class="page__subhead-chip">{% include i18n-text.html en=publication_year zh=publication_year %}</span>
+              {% if page.collection != 'publications' and article_venue or article_location %}
+                <div class="article-context">
+                  {% if article_venue %}{% include i18n-text.html en=article_venue zh=page.venue_zh %}{% endif %}
+                  {% if article_location %}{% if article_venue %} · {% endif %}{% include i18n-text.html en=article_location zh=page.location_zh %}{% endif %}
+                </div>
               {% endif %}
-            </div>
-          {% elsif page.date %}
-            {% capture page_date_en %}{{ page.date | default: "1900-01-01" | date: "%B %d, %Y" }}{% endcapture %}
-            {% capture page_date_zh %}{{ page.date | default: "1900-01-01" | date: "%Y年%-m月%-d日" }}{% endcapture %}
-            <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {% include i18n-text.html en=ui_text_en.date_label zh=ui_text_zh.date_label %}</strong> {% include i18n-text.html en=page_date_en zh=page_date_zh %}</p>
-          {% endif %}    
+            {% endif %}
+            {% if page.modified %}
+              {% capture modified_date_en %}{{ page.modified | date: "%B %-d, %Y" }}{% endcapture %}
+              {% capture modified_date_zh %}{{ page.modified | date: "%Y年%-m月%-d日" }}{% endcapture %}
+              <p class="page__date">{% include i18n-text.html en="Updated" zh="更新于" %} {% include i18n-text.html en=modified_date_en zh=modified_date_zh %}</p>
+            {% endif %}
           </header>
         {% endunless %}
 
+        {% if article_detail %}
+          <div class="article-body">
+            <nav class="article-contents" hidden aria-label="On this page" data-i18n-aria-label-en="On this page" data-i18n-aria-label-zh="本页目录">
+              <strong>{% include i18n-text.html en="On this page" zh="本页目录" %}</strong>
+              <ol></ol>
+            </nav>
+        {% endif %}
         <section class="page__content" itemprop="text">
           {{ content }}
 
           {% assign page_content_markup = content | strip %}
-          {% if page_content_markup == "" and page.collection == 'publications' and publication_has_status %}
-            <div class="lang-en">
-              <div class="content-callout">This publication is currently under review. A fuller summary will be added after the review process.</div>
-            </div>
-            <div class="lang-zh">
-              <div class="content-callout">这篇论文目前仍在审稿中，待流程结束后会补充更完整的内容说明。</div>
-            </div>
+          {% if page_content_markup == "" and page.collection == 'publications' %}
+            {% if article_status == "Under review" or page.status_zh == "审稿中" %}
+              <div class="content-callout">{% include i18n-text.html en="A fuller summary will be added after the review process." zh="待审稿流程结束后会补充更完整的内容说明。" %}</div>
+            {% elsif page.excerpt or page.excerpt_zh %}
+              {% assign article_excerpt = page.excerpt | default: page.excerpt_zh %}
+              <p>{% include i18n-text.html en=article_excerpt zh=page.excerpt_zh %}</p>
+            {% endif %}
           {% endif %}
 
-          {% if page.citation or page.paperurl or page.slidesurl %}
-            <section class="page__resource-panel{% if page.collection %} page__resource-panel--{{ page.collection | slugify }}{% endif %}">
-              {% if page.citation %}
-                <p class="page__resource-citation"><strong>{% include i18n-text.html en="Recommended citation." zh="推荐引用。" %}</strong> {{ page.citation }}</p>
-              {% endif %}
-              {% if page.paperurl or page.slidesurl %}
-                <div class="page__resource-links">
-                  {% if page.paperurl %}<a href="{{ page.paperurl }}" class="btn btn--primary" rel="noopener" target="_blank">{% include i18n-text.html en="Paper Link" zh="论文链接" %}</a>{% endif %}
-                  {% if page.slidesurl %}<a href="{{ page.slidesurl }}" class="btn btn--inverse" rel="noopener" target="_blank">{% include i18n-text.html en="Download Slides" zh="下载幻灯片" %}</a>{% endif %}
-                </div>
-              {% endif %}
+          {% if page.citation %}
+            <section class="article-citation">
+              <div class="article-citation-top">
+                <h2 id="citation">{% include i18n-text.html en="Citation" zh="引用格式" %}</h2>
+                {% if page.share %}{% include copy-link-button.html button_classes="article-copy" citation=true %}{% endif %}
+              </div>
+              <p id="citation-text">{{ page.citation | escape }}</p>
             </section>
           {% endif %}
 
           {% if page.link %}<div><a href="{{ page.link }}" class="btn">{% include i18n-text.html en=ui_text_en.ext_link_label zh=ui_text_zh.ext_link_label %}</a></div>{% endif %}
         </section>
+        {% if article_detail %}</div>{% endif %}
 
         {% if site.data.ui-text[site.locale].meta_label or page.tags[0] or page.categories[0] %}
         <footer class="page__meta">
@@ -136,7 +113,11 @@ layout: default
         </footer>
         {% endif %}
 
-        {% include post_pagination.html %}
+        {% if article_detail %}
+          {% include article-pagination.html %}
+        {% else %}
+          {% include post_pagination.html %}
+        {% endif %}
       </div>
     </div>
 

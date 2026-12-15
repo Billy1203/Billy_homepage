@@ -1,0 +1,42 @@
+{% case page.collection %}
+  {% when 'publications' %}
+    {% assign index_url = '/publications/' | relative_url %}
+    {% include page-header-actions.html back_url=index_url back_label_en="Publications" back_label_zh="论文列表" %}
+  {% when 'projects' %}
+    {% assign index_url = '/projects/' | relative_url %}
+    {% include page-header-actions.html back_url=index_url back_label_en="Projects" back_label_zh="项目列表" %}
+  {% when 'plogs' %}
+    {% assign kind_value = page.type | default: page.type_zh %}
+    {% include plog-type.html value=kind_value %}
+    {% assign index_url = '/plogs/' | relative_url %}
+    {% include page-header-actions.html back_url=index_url back_label_en="Footprints" back_label_zh="足迹列表" %}
+  {% else %}
+    {% include page-header-actions.html %}
+{% endcase %}
+<div class="article-meta">
+  {% if page.collection == 'publications' %}
+    {% if article_status != "" %}
+      {% include i18n-text.html en=article_status zh=page.status_zh %}
+    {% elsif article_venue %}
+      {% include i18n-text.html en=article_venue zh=page.venue_zh %}
+    {% endif %}
+  {% elsif page.collection == 'plogs' and plog_kind %}
+    {% include i18n-text.html en=plog_kind.en zh=plog_kind.zh %}
+  {% elsif page.type or page.type_zh %}
+    {% assign article_type = page.type | default: page.type_zh %}
+    {% include i18n-text.html en=article_type zh=page.type_zh %}
+  {% endif %}
+  {% if page.date %}
+    <time datetime="{{ page.date | date: '%Y-%m-%d' }}">
+      {% if page.collection == 'publications' or page.collection == 'projects' %}
+        {{ page.date | date: '%Y' }}
+      {% else %}
+        {% capture date_en %}{{ page.date | date: "%B %-d, %Y" }}{% endcapture %}
+        {% capture date_zh %}{{ page.date | date: "%Y年%-m月%-d日" }}{% endcapture %}
+        {% include i18n-text.html en=date_en zh=date_zh %}
+      {% endif %}
+    </time>
+  {% endif %}
+  {% if page.paperurl %}<a href="{{ page.paperurl | escape }}" target="_blank" rel="noopener">{% include i18n-text.html en="Read paper ↗" zh="阅读论文 ↗" %}</a>{% endif %}
+  {% if page.slidesurl %}<a href="{{ page.slidesurl | escape }}" target="_blank" rel="noopener">{% include i18n-text.html en="Slides ↗" zh="幻灯片 ↗" %}</a>{% endif %}
+</div>

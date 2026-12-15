@@ -1,23 +1,26 @@
 {% assign asset_version = site.asset_version | default: site.time %}
 
-{% unless page.layout == "studio" %}
+{% if page.collection or site.comments.provider == "staticman" %}
 <script src="{{ '/assets/js/main.min.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
-{% endunless %}
+{% endif %}
 <script src="{{ '/assets/js/nav-layout.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
 <script src="{{ '/assets/js/theme-toggle.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
 <script src="{{ '/assets/js/language-toggle.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
 {% unless page.layout == "studio" %}
-<script src="{{ '/assets/js/color-palette.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
 <script src="{{ '/assets/js/font-preview.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
 {% endunless %}
 {% if page.author_profile %}
+<script src="{{ '/assets/js/color-palette.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
 <script src="{{ '/assets/js/profile-avatar.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
+{% endif %}
+{% if page.collection == "projects" or page.collection == "publications" or page.collection == "plogs" or page.collection == "posts" %}
+<script src="{{ '/assets/js/article.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
 {% endif %}
 {% if page.share %}
 <script src="{{ '/assets/js/copy-link.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
 {% endif %}
-{% if page.url == "/plogs/" or page.url == "/footprints/" or page.collection == "plogs" %}
-<script src="{{ '/assets/js/plogs-navigation.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
+{% if page.layout == "section-list" or page.collection == "plogs" or page.collection == "publications" or page.collection == "projects" %}
+<script src="{{ '/assets/js/archive.js' | relative_url }}?v={{ asset_version | uri_escape }}" defer></script>
 {% endif %}
 
 {% include analytics.html %}

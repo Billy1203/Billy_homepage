@@ -1,0 +1,14 @@
+<article class="about-news__item about-news__item--{{ item.kind }}" role="listitem">
+  <div class="about-news__pin" aria-hidden="true"></div>
+  <div class="about-news__bubble">
+    <div class="about-news__meta">
+      <time class="about-news__date" datetime="{{ item.date }}">{{ item.date }}</time>
+      <span class="about-news__tag">{% include i18n-text.html en=item.tag zh=item.tag_zh %}</span>
+    </div>
+    <p class="about-news__text">
+      {% if item.url %}<a href="{{ item.url | relative_url }}">{% endif %}
+      {% include i18n-text.html en=item.en zh=item.zh %}
+      {% if item.url %}</a>{% endif %}
+    </p>
+  </div>
+</article>

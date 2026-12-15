@@ -1,11 +1,12 @@
 {% assign figure_class = include.class | default: "publication-figure" %}
-{% assign figure_alt = include.alt | default: "" %}
-
+{% assign figure_alt = include.alt | default: "" | escape %}
 <figure class="{{ figure_class }}">
-  <img src="{{ include.src }}" alt="{{ figure_alt }}" loading="{{ include.loading | default: 'lazy' }}" decoding="async">
+  <a class="article-figure" href="{{ include.src | escape }}">
+    <img src="{{ include.src | escape }}" alt="{{ figure_alt }}" loading="{{ include.loading | default: 'eager' }}" decoding="async">
+    <i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i>
+    <span class="sr-only">{% include i18n-text.html en="Enlarge figure" zh="放大查看图片" %}</span>
+  </a>
   {% if include.caption_en or include.caption_zh %}
-    <figcaption>
-      {% include i18n-text.html en=include.caption_en zh=include.caption_zh %}
-    </figcaption>
+    <figcaption>{% include i18n-text.html en=include.caption_en zh=include.caption_zh %}</figcaption>
   {% endif %}
 </figure>

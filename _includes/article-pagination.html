@@ -1,0 +1,19 @@
+{% if page.previous or page.next %}
+  <nav class="article-pagination" aria-label="More in this collection" data-i18n-aria-label-en="More in this collection" data-i18n-aria-label-zh="同栏阅读">
+    {% comment %}Match the newest-first order of the collection indexes.{% endcomment %}
+    {% if page.next %}
+      {% assign previous_title = page.next.title | default: page.next.title_zh %}
+      <a href="{{ page.next.url | relative_url }}" rel="prev">
+        <span class="article-direction">← {% include i18n-text.html en="Previous" zh="上一篇" %}</span>
+        {% include i18n-text.html en=previous_title zh=page.next.title_zh %}
+      </a>
+    {% endif %}
+    {% if page.previous %}
+      {% assign next_title = page.previous.title | default: page.previous.title_zh %}
+      <a href="{{ page.previous.url | relative_url }}" rel="next">
+        <span class="article-direction">{% include i18n-text.html en="Next" zh="下一篇" %} →</span>
+        {% include i18n-text.html en=next_title zh=page.previous.title_zh %}
+      </a>
+    {% endif %}
+  </nav>
+{% endif %}

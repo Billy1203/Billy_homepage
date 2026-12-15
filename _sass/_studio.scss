@@ -83,7 +83,7 @@ body { background: var(--site-bg); }
   .site-brand img { transition: transform .2s; }
   .site-brand:hover img { transform: translateY(-3px) rotate(-7deg); }
   .site-tools { gap: 10px; }
-  #language-toggle button, #theme-toggle button, summary {
+  #language-toggle button, #theme-toggle button, [data-reading-toggle], summary {
     position: static;
     justify-content: center;
     gap: 8px;
@@ -100,18 +100,26 @@ body { background: var(--site-bg); }
     color: inherit;
     &:hover { background: var(--site-bg-accent); }
   }
+  [data-reading-toggle] {
+    font: 600 18px/1 Georgia, serif;
+    &[aria-expanded="true"] { background: var(--site-bg-accent); color: var(--site-link); }
+  }
   #language-toggle button { padding: 0 6px; min-width: 68px; }
   #theme-toggle { display: flex; align-items: center; gap: 10px; }
   #theme-toggle::before { content: ""; display: block; height: 18px; border-left: 1px solid var(--site-border-strong); }
   #theme-icon { width: 22px; height: 22px; }
   .site-menu { display: none; }
 }
-.no-js .site-bar #language-toggle, .no-js .site-bar #theme-toggle,
+.no-js [data-reading-toggle], .no-js .site-bar #language-toggle, .no-js .site-bar #theme-toggle,
 html:not([data-theme="dark"]) .icon-sun, html[data-theme="dark"] .icon-moon { display: none; }
 .page-home {
   .site-header { border-bottom: 2px solid var(--ink); }
   .site-bar { max-width: 1840px; }
   .site-bar span, .studio-intro h1, .studio-intro p, .i18n-switch, .i18n-switch > span, .studio-link { transition: none; }
+}
+@media (max-width: 940px) and (min-width: 851px) {
+  .site-bar .site-links { gap: 16px; }
+  .site-bar .site-tools { gap: 3px; }
 }
 @media (max-width: 850px) {
   .site-bar {
@@ -158,6 +166,9 @@ html:not([data-theme="dark"]) .icon-sun, html[data-theme="dark"] .icon-moon { di
     .site-tools, #theme-toggle { gap: 2px; }
     #theme-toggle::before { display: none; }
   }
+}
+@media (max-width: 360px) {
+  body:not(.page-home) .site-bar .site-brand span { display: none; }
 }
 @media (max-width: 350px) {
   .site-bar { padding: 0 5px 0 8px; }

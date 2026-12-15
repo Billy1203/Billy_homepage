@@ -1,0 +1,70 @@
+# Add an item with a quoted YYYY-MM date. The two most recent updates are shown first.
+- date: "2025-09"
+  kind: move
+  tag: "Role"
+  tag_zh: "新角色"
+  en: "Joined Jabbr as an AI Algorithm Engineer."
+  zh: "加入 Jabbr，担任 AI 算法工程师。"
+- date: "2025-06"
+  kind: paper
+  tag: "Paper"
+  tag_zh: "论文"
+  en: "One paper accepted to IROS 2025 as an oral presentation."
+  zh: "一篇论文被 IROS 2025 接收，并获 oral presentation。"
+  url: /publication/2025-06-22-IROS
+- date: "2025-04"
+  kind: pivot
+  tag: "Pivot"
+  tag_zh: "调整"
+  en: "Overseas PhD enrollment plans changed because of research-background review constraints."
+  zh: "由于研究背景审查相关限制，海外 PhD 入学计划发生调整。"
+- date: "2025-03"
+  kind: offer
+  tag: "Offers"
+  tag_zh: "Offer"
+  en: "Received multiple fully funded PhD offers in robotics."
+  zh: "获得多个机器人方向全额资助 PhD offer。"
+- date: "2024-12"
+  kind: move
+  tag: "Role"
+  tag_zh: "新职位"
+  en: "Joined OMOway and worked on V-SLAM, visual localization, odometry, and map building for its first product."
+  zh: "加入 OMOway，参与首款产品的 V-SLAM、视觉定位、里程计与地图构建。"
+- date: "2024-11"
+  kind: pivot
+  tag: "Update"
+  tag_zh: "进展"
+  en: "PhD enrollment did not proceed because of ATAS review issues."
+  zh: "由于 ATAS 审查问题，PhD 入学未能继续推进。"
+- date: "2024-05"
+  kind: paper
+  tag: "Paper"
+  tag_zh: "论文"
+  en: "One paper accepted by Ocean Engineering."
+  zh: "一篇论文被 Ocean Engineering 接收。"
+  url: /publications/2024-09-04-OE
+- date: "2024-04"
+  kind: offer
+  tag: "Offers"
+  tag_zh: "Offer"
+  en: "Received multiple fully funded PhD offers in robotics, spanning manipulation, arm control, tactile perception, and imitation learning."
+  zh: "获得多个机器人方向全额资助 PhD offer，涉及操作、机械臂控制、触觉感知和模仿学习。"
+- date: "2024-03"
+  kind: role
+  tag: "Role"
+  tag_zh: "新职位"
+  en: "Returned to Shenzhen and joined Boundary AI to work on VSLAM systems."
+  zh: "回到深圳，加入 Boundary AI 从事 VSLAM 系统研发。"
+- date: "2024-02"
+  kind: degree
+  tag: "Degree"
+  tag_zh: "学位"
+  en: "Graduated with M.Res. Distinction and received the Best Overall Master Student award, ranked 1st among 80+ students."
+  zh: "以 Distinction 完成 M.Res. 学位，并获得 Best Overall Master Student，80 余名学生中排名第 1。"
+- date: "2023-11"
+  kind: paper
+  tag: "Paper"
+  tag_zh: "论文"
+  en: "One paper accepted by Nature Communications."
+  zh: "一篇论文被 Nature Communications 接收。"
+  url: /publication/2023-11-14-NC

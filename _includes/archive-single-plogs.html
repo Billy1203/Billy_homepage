@@ -1,103 +1,18 @@
-{% include base_path %}
-
-{% if post.header.teaser %}
-  {% capture teaser %}{{ post.header.teaser }}{% endcapture %}
-{% else %}
-  {% assign teaser = site.teaser %}
-{% endif %}
-
-{% if post.id %}
-  {% assign title = post.title | markdownify | remove: "<p>" | remove: "</p>" %}
-  {% assign title_zh = post.title_zh | default: post.title | markdownify | remove: "<p>" | remove: "</p>" %}
-{% else %}
-  {% assign title = post.title %}
-  {% assign title_zh = post.title_zh | default: post.title %}
-{% endif %}
-
-{% assign plog_type_en = post.type | strip %}
-{% assign plog_type_zh = post.type_zh | default: post.type | strip %}
-{% capture plog_context_en %}
-  {% if post.venue %}{{ post.venue }}{% endif %}
-  {% if post.location %}{% if post.venue %} · {% endif %}{{ post.location }}{% endif %}
-{% endcapture %}
-{% capture plog_context_zh %}
-  {% if post.venue_zh or post.venue %}{{ post.venue_zh | default: post.venue }}{% endif %}
-  {% if post.location_zh or post.location %}{% if post.venue_zh or post.venue %} · {% endif %}{{ post.location_zh | default: post.location }}{% endif %}
-{% endcapture %}
-{% assign plog_context_en = plog_context_en | strip %}
-{% assign plog_context_zh = plog_context_zh | strip %}
-
-{% assign plog_type_key = "" %}
-{% case post.type %}
-  {% when "Trip ✈️" %}
-    {% assign plog_type_key = "trip" %}
-  {% when "Essay ✍️" %}
-    {% assign plog_type_key = "essay" %}
-  {% when "Relocation 🏠" %}
-    {% assign plog_type_key = "relocation" %}
-  {% when "Move 🏠" %}
-    {% assign plog_type_key = "relocation" %}
-  {% when "Journey ☀️" %}
-    {% assign plog_type_key = "journey" %}
-{% endcase %}
-{% if plog_type_key == "" %}
-  {% case post.type_zh %}
-    {% when "旅行 ✈️" %}
-      {% assign plog_type_key = "trip" %}
-    {% when "随笔 ✍️" %}
-      {% assign plog_type_key = "essay" %}
-    {% when "驻留 🏠" %}
-      {% assign plog_type_key = "relocation" %}
-    {% when "搬迁 🏠" %}
-      {% assign plog_type_key = "relocation" %}
-    {% when "途中 ☀️" %}
-      {% assign plog_type_key = "journey" %}
-  {% endcase %}
-{% endif %}
-
-<div class="{{ include.type | default: "list" }}__item" data-plog-item{% if plog_type_key != "" %} data-plog-type="{{ plog_type_key }}"{% endif %}>
-  <article class="archive__item archive__item--plog" itemscope itemtype="http://schema.org/CreativeWork">
-    {% if include.type == "grid" and teaser %}
-      <div class="archive__item-teaser">
-        <img src=
-          {% if teaser contains "://" %}
-            "{{ teaser }}"
-          {% else %}
-            "{{ teaser | prepend: "/images/" | relative_url }}"
-          {% endif %}
-          alt=""
-          loading="lazy"
-          decoding="async">
-      </div>
-    {% endif %}
-    <h2 class="archive__item-title" itemprop="headline">
-      {% if post.link %}
-        <a href="{{ post.link }}">{% include i18n-text.html en=title zh=title_zh %}</a> <a href="{{ post.url | relative_url }}" rel="permalink"><i class="fa fa-link" aria-hidden="true" title="permalink"></i><span class="sr-only">Permalink</span></a>
-      {% else %}
-        <a href="{{ post.url | relative_url }}" rel="permalink">{% include i18n-text.html en=title zh=title_zh %}</a>
-      {% endif %}
-    </h2>
-    {% if post.date %}
-      {% capture plog_list_date_en %}{{ post.date | date: "%B %d, %Y" }}{% endcapture %}
-      {% capture plog_list_date_zh %}{{ post.date | date: "%Y年%-m月%-d日" }}{% endcapture %}
-      <p class="archive__item-timestamp"><i class="fa fa-calendar" aria-hidden="true"></i> {% include i18n-text.html en=plog_list_date_en zh=plog_list_date_zh %}</p>
-    {% endif %}
-
-    {% if plog_type_en != "" or plog_context_en != "" %}
-      <p class="archive__item-context">
-        {% if plog_type_en != "" %}
-          <span class="archive__item-context-tag{% if plog_type_key != "" %} archive__item-context-tag--{{ plog_type_key }}{% endif %}">{% include i18n-text.html en=plog_type_en zh=plog_type_zh %}</span>
-        {% endif %}
-        {% if plog_context_en != "" %}
-          <span class="archive__item-context-text">{% include i18n-text.html en=plog_context_en zh=plog_context_zh %}</span>
-        {% endif %}
-      </p>
-    {% endif %}
-
-    {% capture plog_excerpt_en %}{{ post.excerpt | markdownify | replace: "</li>\n<li>", " · " | replace: "</li><li>", " · " | replace: "</p>\n<p>", " " | replace: "</p><p>", " " | replace: "</li>", "" | replace: "</p>", " " | replace: "<br />", " " | strip_html | strip_newlines | replace: "  ", " " | replace: "  ", " " | strip }}{% endcapture %}
-    {% capture plog_excerpt_zh %}{{ post.excerpt_zh | default: post.excerpt | markdownify | replace: "</li>\n<li>", " · " | replace: "</li><li>", " · " | replace: "</p>\n<p>", " " | replace: "</p><p>", " " | replace: "</li>", "" | replace: "</p>", " " | replace: "<br />", " " | strip_html | strip_newlines | replace: "  ", " " | replace: "  ", " " | strip }}{% endcapture %}
-    {% if post.excerpt %}
-      <p class="archive__item-excerpt archive__item-excerpt--plog" itemprop="description">{% include i18n-text.html en=plog_excerpt_en zh=plog_excerpt_zh %}</p>
-    {% endif %}
+{% assign kind_value = post.type | default: post.type_zh %}
+{% include plog-type.html value=kind_value %}
+{% assign kind_en = plog_kind.en | default: post.type %}
+{% assign kind_zh = plog_kind.zh | default: post.type_zh %}
+<div class="list__item" id="entry-{{ post.url | slugify }}" data-entry data-plog-item data-plog-type="{{ plog_kind.key }}" data-year="{{ year.name }}">
+  <article class="archive__item archive__item--plog">
+    <div class="travel-meta">
+      <time datetime="{{ post.date | date: '%F' }}">{{ post.date | date: '%m.%d' }}</time>
+      {% if kind_en %}<span class="travel-kind">{% include i18n-text.html en=kind_en zh=kind_zh %}</span>{% endif %}
+      {% if post.location or post.location_zh %}{% include i18n-text.html en=post.location zh=post.location_zh %}{% endif %}
+      {% if post.venue or post.venue_zh %}<span class="travel-venue">{% include i18n-text.html en=post.venue zh=post.venue_zh %}</span>{% endif %}
+    </div>
+    <h3 class="archive__item-title">
+      <a href="{{ post.url | relative_url }}" rel="permalink">{% include i18n-text.html en=post.title zh=post.title_zh %}</a>
+    </h3>
+    {% include archive-excerpt.html %}
   </article>
 </div>
