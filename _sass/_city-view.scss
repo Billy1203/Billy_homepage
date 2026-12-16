@@ -23,6 +23,17 @@
   }
   img[data-view="new-york"] { top: 18.6%; }
 }
+// Keep the original cloud banks above each daytime skyline.
+html:not([data-theme="dark"]) .studio-window img {
+  &[data-view="london"] { --skyline: #{url("../../images/cities/london-skyline.svg")}; }
+  &[data-view="new-york"] { --skyline: #{url("../../images/cities/new-york-skyline.svg")}; }
+  -webkit-mask: var(--skyline) center / 100% 100% no-repeat;
+  mask: var(--skyline) center / 100% 100% no-repeat;
+  @media (max-aspect-ratio: 4/5) {
+    // The portrait drawing has a lighter, more turquoise sky and water.
+    filter: var(--art-filter) hue-rotate(-13deg) saturate(1.07) brightness(1.07);
+  }
+}
 @media (max-aspect-ratio: 4/5) {
   .studio-map > .studio-window {
     &:not(:empty) {

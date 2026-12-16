@@ -39,6 +39,11 @@ def check_view(page, city, mode, portrait):
         expect(image).to_have_css('opacity', '1')
         mask = page.locator('.studio-window').evaluate('el => getComputedStyle(el).maskImage')
         assert ('/window-portrait.svg' if portrait else '/window.svg') in mask, mask
+        skyline = image.evaluate('el => getComputedStyle(el).maskImage')
+        if mode == 'day':
+            assert f'/{city}-skyline.svg' in skyline, skyline
+        else:
+            assert skyline == 'none', skyline
 
 
 def check_cities(page):

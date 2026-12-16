@@ -77,7 +77,7 @@ def check(root, baseline=None):
         digest = hashlib.sha256(data).digest()
         assert digest not in digests, f"Duplicate illustration: {asset}"
         digests.add(digest)
-    for mask in ("window.svg", "window-portrait.svg"):
+    for mask in ("window.svg", "window-portrait.svg", "london-skyline.svg", "new-york-skyline.svg"):
         assert (root / "images/cities" / mask).is_file(), f"Missing window mask: {mask}"
     for key, url in {"about": "/about/", "cv": "/cv/", "footprint": "/plogs/", "publications": "/publications/", "projects": "/projects/"}.items():
         assert f'class="studio-link studio-link--{key}" href="{url}"' in home, f"Missing direct desk link: {url}"

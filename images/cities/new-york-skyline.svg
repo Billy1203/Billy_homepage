@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2172 724" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="horizon" x2="0" y2="1">
+      <stop offset=".40" stop-color="white" stop-opacity="0"/>
+      <stop offset=".51" stop-color="white"/>
+    </linearGradient>
+    <radialGradient id="manhattan">
+      <stop offset=".72" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="2172" height="724" fill="url(#horizon)"/>
+  <path fill="white" d="M345 380L359 342 353 326 353 292 358 287 354 251 357 242 371 238 369 259 367 262 372 300 392 292 390 307 400 319 407 319 411 331 399 340 399 380Z"/>
+  <ellipse cx="1586" cy="311" rx="456" ry="239" fill="url(#manhattan)"/>
+</svg>

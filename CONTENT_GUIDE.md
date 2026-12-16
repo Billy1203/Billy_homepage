@@ -192,6 +192,7 @@ CV 顶部的英文和中文简历按钮指向 Google Drive，访问权限由 Goo
 - 横版日夜插画 `images/studio-day.webp` 和 `images/studio-night.webp` 为 1672 × 941，竖版 `images/studio-portrait.webp` 和 `images/studio-portrait-night.webp` 为 941 × 1672。同一构图的日夜版本应保持人物、猫、灯和书桌的位置一致。
 - 深圳窗景已画在书桌插画里。`assets/js/city-view.js` 为伦敦和纽约加载 `images/cities/` 里的窗景图。每座城市的横竖屏共用一组 2172 × 724 的日夜图片，例如 `london-day.webp` 和 `london-night.webp`。替换时检查两种方向下的地标是否清晰，窗景边缘是否盖住桌上物件。
 - 要微调地标的位置，修改 `_sass/_city-view.scss`。窗景的可见范围由 `images/cities/window.svg`（横版）和 `images/cities/window-portrait.svg`（竖版）限定。
+- 日景保留书桌原画的天空和云层。`images/cities/london-skyline.svg` 和 `images/cities/new-york-skyline.svg` 按窗景图的坐标勾出高出云层的地标。若替换日景图，需对应调整轮廓，同时检查竖屏的天空颜色。
 - `_sass/_studio.scss` 中的 `.studio-map` 按原图比例缩放，物件的点击区域以这张图为基准。较高的窗口会借用竖版上方的天空和树梢。更换插画后，拖动窗口检查横屏、方形和竖屏的天空衔接、按钮位置和点击范围。
 - `assets/js/studio-effects.js` 读取被点击物件的实际位置来放大画面。横竖版物件的点击范围位于 `_sass/_studio.scss` 和 `_sass/_studio-effects.scss`。手机上的快捷入口与物件共用链接。
 - 相机背屏的照片在 `_includes/studio-camera.html`。书里的论文和配图在 `_includes/studio-effects.html`，替换时请让两者对应同一篇论文。更换书桌插画后，记得一并检查 `_sass/_studio-coffee.scss` 中杯子后方的桌面取样位置。
