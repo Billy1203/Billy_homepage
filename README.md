@@ -1,6 +1,8 @@
 # Billy Homepage
 
-薛毅恒（Billy）的个人网站，基于 **Jekyll / Academic Pages / Liquid / SCSS / 原生 JavaScript**。首页是一幅可交互的深圳湾书桌插画。点击人物、显示器、书或相机直接进入个人介绍、履历、项目、论文和足迹。手机竖屏使用独立构图，既能点画里的物件，也能用上方的快捷入口。论文、项目和足迹各有独立的 Markdown 目录，网站自动更新列表和文章前后导航。
+薛毅恒（Billy）的个人网站，基于 **Jekyll / Academic Pages / Liquid / SCSS / 原生 JavaScript**。首页是一幅可交互的书桌插画。点开时钟，可以在深圳、伦敦和纽约之间切换，查看当地时间和窗外风景。点台灯切换日景与夜景。点击左上角的像素头像可以从内页回到首页，已在首页时不会刷新页面。
+
+点击人物、显示器、书或相机直接进入个人介绍、履历、项目、论文和足迹。手机竖屏使用独立构图，既能点画里的物件，也能用上方的快捷入口。论文、项目和足迹各有独立的 Markdown 目录，网站自动更新列表和文章前后导航。
 
 ## 写一篇新文章
 
@@ -46,7 +48,7 @@ node tests/music-player.test.cjs
 
 产物在 `_site/`，可继续使用原有 GitHub Pages 发布方式。`scripts/check_site.py` 使用 Python 3 标准库，是构建产物检查。浏览器中的动画、键盘、主题、语言和音频仍需实际交互检查。
 
-可选的浏览器测试使用 Python Playwright 和 Chromium。构建后运行 `python3 tests/reading-browser.py _site`，可以检查中英文阅读设置、列表搜索、筛选、返回位置、文章目录和履历导航。预览启动后运行 `python3 tests/studio-browser.py http://127.0.0.1:4000/`，检查窗口缩放、点击范围、打翻咖啡、翻转相机、跳转、返回和减少动效模式。
+可选的浏览器测试使用 Python Playwright 和 Chromium。构建后运行 `python3 tests/reading-browser.py _site`，可以检查中英文阅读设置、列表搜索、筛选、返回位置、文章目录和履历导航。预览启动后运行 `python3 tests/studio-browser.py http://127.0.0.1:4000/`，检查三座城市的日夜与横竖屏组合、时钟键盘操作、首页头像、物件点击范围、打翻咖啡、翻转相机、页面跳转和减少动效模式。
 
 普通内容和场景编辑不需要 npm。只有修改原模板的合并脚本源文件时才需运行下面的命令。
 
@@ -71,7 +73,7 @@ npm run build:js
 | 个人信息、联系方式、头像 | [`_config.yml`](_config.yml) |
 | 主导航 | [`_data/navigation.yml`](_data/navigation.yml) |
 
-英文为默认语言。顶部 `EN / 中` 或 `中 / EN` 按钮切换语言。文章可以只写一种语言，也可以在同一文件里维护英文和中文。内页的 `Aa` 可调整正文字体、字号及行距。主题、语言和阅读偏好保存在浏览器本地。
+英文为默认语言。顶部 `EN / 中` 或 `中 / EN` 按钮切换语言。文章可以只写一种语言，也可以在同一文件里维护英文和中文。内页的 `Aa` 可调整正文字体、字号及行距。城市、主题、语言和阅读偏好保存在浏览器本地。
 
 首页 `/` 与个人介绍 `/about/` 独立。`/about.html` 兼容跳转到个人介绍。保留入口 `/cv/`、`/publications/`、`/projects/`、`/plogs/`，以及已有论文、项目和足迹的详情路径。`/footprint/`、`/footprints/` 指向 `/plogs/`。CV 顶部仍使用原有 Google Drive 英文与中文简历链接。仓库没有本地 CV PDF。
 
@@ -79,7 +81,7 @@ npm run build:js
 
 ## 主要实现
 
-- 互动首页使用 `_pages/home.md`、`_layouts/studio.html` 和 `_sass/_studio.scss`。`images/studio-*.webp` 分别提供日景、夜景和两种竖屏构图。时钟、台灯和猫由 `assets/js/desk.js` 控制。咖啡和五个入口的转场由 `assets/js/studio-effects.js` 控制。标题使用本地 Pixelify Sans，许可见 `assets/fonts/PixelifySans/OFL.txt`。
+- 互动首页使用 `_pages/home.md`、`_layouts/studio.html` 和 `_sass/_studio.scss`。`images/studio-*.webp` 提供深圳书桌的日夜和横竖屏构图。`assets/js/city-view.js` 管理城市选择和 `images/cities/` 中的伦敦、纽约窗景。`assets/js/desk.js` 更新时间并控制台灯和猫。咖啡和五个入口的转场由 `assets/js/studio-effects.js` 控制。标题使用本地 Pixelify Sans，许可见 `assets/fonts/PixelifySans/OFL.txt`。
 - 个人介绍在 `_pages/about.md`。关闭 JavaScript 仍可使用导航和插画中的页面链接。
 - 内容布局见 `_layouts/page-content.html`、`_layouts/section-list.html`、`_layouts/travel-log-entry.html`。
 - 阅读排版与显示偏好见 `_sass/_article.scss`、`_sass/_preferences.scss`、`assets/js/font-preview.js`。

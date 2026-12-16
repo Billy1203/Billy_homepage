@@ -58,14 +58,29 @@ def check(root, baseline=None):
     about = (root / "about/index.html").read_text()
     assert 'class="about-section' in about and '/publications/2024-09-04-OE' in about
     assert '<pre><code>&lt;div' not in about, "Profile HTML must not be displayed as a Markdown code block"
-    for asset in ("studio-day", "studio-night", "studio-portrait", "studio-portrait-night"):
-        assert (root / "images" / (asset + ".webp")).stat().st_size > 10000, f"Missing illustration: {asset}"
+    cities = {"shenzhen": "Asia/Shanghai", "london": "Europe/London", "new-york": "America/New_York"}
+    options = re.findall(r'<button\b[^>]*data-city="([^"]+)"[^>]*>(.*?)</button>', home, re.S)
+    assert [key for key, _ in options] == list(cities), "Missing or misordered world clock buttons"
+    for key, button in options:
+        zone = cities[key]
+        ZoneInfo(zone)
+        assert f'data-zone="{zone}"' in button, f"Wrong time zone for {key}"
+    summaries = re.findall(r'<summary\b[^>]*>(.*?)</summary>', home, re.S)
+    assert any('data-zone="Asia/Shanghai"' in summary for summary in summaries), "Missing default clock"
+    assert '/assets/js/city-view.js' in home and 'class="studio-window"' in home, "Missing city view"
+    assets = ["studio-day", "studio-night", "studio-portrait", "studio-portrait-night"]
+    assets += [f"cities/{city}-{mode}" for city in ("london", "new-york") for mode in ("day", "night")]
+    digests = set()
+    for asset in assets:
+        data = (root / "images" / (asset + ".webp")).read_bytes()
+        assert len(data) > 10000 and data.startswith(b"RIFF") and data[8:12] == b"WEBP", f"Invalid illustration: {asset}"
+        digest = hashlib.sha256(data).digest()
+        assert digest not in digests, f"Duplicate illustration: {asset}"
+        digests.add(digest)
+    for mask in ("window.svg", "window-portrait.svg"):
+        assert (root / "images/cities" / mask).is_file(), f"Missing window mask: {mask}"
     for key, url in {"about": "/about/", "cv": "/cv/", "footprint": "/plogs/", "publications": "/publications/", "projects": "/projects/"}.items():
         assert f'class="studio-link studio-link--{key}" href="{url}"' in home, f"Missing direct desk link: {url}"
-    zones = re.findall(r'<time data-zone="([^"]+)"', home)
-    assert zones and zones[0] == "Asia/Shanghai"
-    for zone in zones:
-        ZoneInfo(zone)
     assert all(line["en"] and line["zh"] for line in embedded_json("desk-cat-lines"))
     music = embedded_json("desk-music-data")
     assert music["tracks"], "At least one track is required"
@@ -111,7 +126,7 @@ def check(root, baseline=None):
                 current = root / "files" / old.name
                 assert current.is_file(), f"Existing download lost: {old.name}"
                 assert hashlib.sha256(old.read_bytes()).digest() == hashlib.sha256(current.read_bytes()).digest(), f"Existing download changed: {old.name}"
-    print(f"PASS: full-screen homepage, separate profile, day/night illustrations, direct routes, {sum(counts.values())} indexed articles, author order, resume links and local assets ({len(list(root.rglob('*.html')))} HTML pages).")
+    print(f"PASS: full-screen homepage, separate profile, three city clocks and day/night illustrations, direct routes, {sum(counts.values())} indexed articles, author order, resume links and local assets ({len(list(root.rglob('*.html')))} HTML pages).")
     if baseline:
         print("PASS: all baseline HTML routes and downloadable files preserved.")
         if previous_missing:

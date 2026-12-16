@@ -16,7 +16,7 @@ description              : &description "Robotics perception, computer vision, t
 url                      : "https://yihengxue.com"
 baseurl                  : ""
 repository               : "Billy1203/Billy_homepage"
-asset_version            : "2026-12-15-reader"
+asset_version            : "2026-12-16-window"
 
 # Site Author - The following control what appear as part of the author content on the side bar.
 #               If a field is blank the icon and link will not appear, otherwise it will be shown.

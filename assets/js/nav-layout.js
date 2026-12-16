@@ -1,4 +1,11 @@
 (function () {
+  const home = document.querySelector('.page-home .site-brand[aria-current="page"]');
+  if (home) home.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    window.scrollTo(0, 0);
+  });
+
   const menu = document.querySelector('.site-menu');
   if (!menu) return;
   function closeOutside(event) {

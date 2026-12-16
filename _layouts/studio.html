@@ -20,6 +20,7 @@ layout: default
     </div>
   </div>
   <nav class="studio-map" aria-label="Explore the desk" data-i18n-aria-label-en="Explore the desk" data-i18n-aria-label-zh="探索书桌">
+    <span class="studio-window" aria-hidden="true" data-base="{{ '/images/cities/' | relative_url }}"></span>
     {% for route in site.data.desk.routes %}
       {% assign key = route[0] %}
       {% assign label = desk.labels[key] %}
@@ -42,15 +43,20 @@ layout: default
   <div class="studio-tools">
     <details class="studio-clocks">
       {% assign city = site.data.desk.clocks | first %}
-      <summary class="studio-control">
+      <summary class="studio-control" title="Change window view" data-i18n-title-en="Change window view" data-i18n-title-zh="切换窗外城市">
         {% include desk-icon.html name='pin' %}
         {% include i18n-text.html en=city.city zh=city.city_zh %}
         <time data-zone="{{ city.timezone }}"></time>
         <span class="clock-chevron" aria-hidden="true"></span>
       </summary>
-      <div class="clock-list">
+      <div class="clock-list" role="group" aria-labelledby="window-label">
+        <span id="window-label">{% include i18n-text.html en="Window view" zh="窗外城市" %}</span>
         {% for city in site.data.desk.clocks %}
-          <div>{% include i18n-text.html en=city.city zh=city.city_zh %}<time data-zone="{{ city.timezone }}"></time></div>
+          <button type="button" data-city="{{ city.key }}" aria-pressed="{{ forloop.first }}">
+            {% include city-icon.html name=city.key %}
+            {% include i18n-text.html en=city.city zh=city.city_zh %}
+            <time data-zone="{{ city.timezone }}"></time>
+          </button>
         {% endfor %}
       </div>
     </details>

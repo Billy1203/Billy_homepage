@@ -2,6 +2,7 @@
 {% assign asset_version = site.asset_version | default: site.time %}
 
 <meta charset="utf-8">
+<link rel="preload" href="{{ '/assets/fonts/PixelifySans/PixelifySans.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 
 {% include seo.html %}
 
@@ -47,6 +48,16 @@
     var variant = portrait ? (theme === 'dark' ? 'portrait-night' : 'portrait') : (theme === 'dark' ? 'night' : 'day');
     scene.href = {{ '/images/studio-' | relative_url | jsonify }} + variant + '.webp';
     document.head.appendChild(scene);
+    var cities = {{ site.data.desk.clocks | map: 'key' | jsonify }};
+    var city;
+    try { city = localStorage.getItem('studio-city'); } catch (error) {}
+    if (cities.indexOf(city) < 0) city = cities[0];
+    document.documentElement.dataset.city = city;
+    if (city !== cities[0]) {
+      var view = scene.cloneNode(false);
+      view.href = {{ '/images/cities/' | relative_url | jsonify }} + city + (theme === 'dark' ? '-night.webp' : '-day.webp');
+      document.head.appendChild(view);
+    }
     {% endif %}
 
     {% unless page.layout == 'studio' %}

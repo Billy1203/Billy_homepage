@@ -184,10 +184,14 @@ CV 顶部的英文和中文简历按钮指向 Google Drive，访问权限由 Goo
 
 ## 世界时钟与书桌交互
 
-- `_data/desk.yml` 的 `clocks` 以第一个城市作为首页显示时间，点开可查看其他城市。使用 IANA 时区名，浏览器会自动处理夏令时。
+首页默认显示深圳。点开时钟后选择伦敦或纽约，时钟和窗景会一起切换。也可以用 ↑、↓ 逐项移动，Home、End 跳到首尾，Enter 确认，Esc 收起。浏览器用 `studio-city` 记住城市。日夜由台灯和导航栏的主题按钮控制，切换城市会保留当前主题。
+
+- `_data/desk.yml` 的 `clocks` 记录城市名称和时区。保留深圳在首位。`key` 是城市标识，用于匹配图标、窗景文件和浏览器保存的选择。`city` 和 `city_zh` 分别是英文名和中文名。`timezone` 填 IANA 时区名，例如 `Europe/London`，浏览器会自动处理夏令时。
 - `routes` 为五个书桌入口指定实际路径。修改链接时同步检查 `_data/navigation.yml` 和 `scripts/check_site.py`。
-- `_pages/home.md` 中的 `desk.cat_says` 是小猫的双语回应，最后一条会临时切换到 `secret_role`。台灯与导航栏共用日夜偏好。
+- `_pages/home.md` 中的 `desk.cat_says` 是小猫的双语回应，最后一条会临时切换到 `secret_role`。
 - 横版日夜插画 `images/studio-day.webp` 和 `images/studio-night.webp` 为 1672 × 941，竖版 `images/studio-portrait.webp` 和 `images/studio-portrait-night.webp` 为 941 × 1672。同一构图的日夜版本应保持人物、猫、灯和书桌的位置一致。
+- 深圳窗景已画在书桌插画里。`assets/js/city-view.js` 为伦敦和纽约加载 `images/cities/` 里的窗景图。每座城市的横竖屏共用一组 2172 × 724 的日夜图片，例如 `london-day.webp` 和 `london-night.webp`。替换时检查两种方向下的地标是否清晰，窗景边缘是否盖住桌上物件。
+- 要微调地标的位置，修改 `_sass/_city-view.scss`。窗景的可见范围由 `images/cities/window.svg`（横版）和 `images/cities/window-portrait.svg`（竖版）限定。
 - `_sass/_studio.scss` 中的 `.studio-map` 按原图比例缩放，物件的点击区域以这张图为基准。较高的窗口会借用竖版上方的天空和树梢。更换插画后，拖动窗口检查横屏、方形和竖屏的天空衔接、按钮位置和点击范围。
 - `assets/js/studio-effects.js` 读取被点击物件的实际位置来放大画面。横竖版物件的点击范围位于 `_sass/_studio.scss` 和 `_sass/_studio-effects.scss`。手机上的快捷入口与物件共用链接。
 - 相机背屏的照片在 `_includes/studio-camera.html`。书里的论文和配图在 `_includes/studio-effects.html`，替换时请让两者对应同一篇论文。更换书桌插画后，记得一并检查 `_sass/_studio-coffee.scss` 中杯子后方的桌面取样位置。

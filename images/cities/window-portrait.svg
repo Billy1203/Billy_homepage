@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 941 1672" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="907" x2="0" y2="1172">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".215" stop-color="white"/>
+      <stop offset=".84" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="edge" x="-5%" y="-15%" width="110%" height="130%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+  <path fill="url(#sky)" filter="url(#edge)" d="M105 875H821L834 950 826 990 845 1037 830 1060 844 1095 843 1158 815 1192H113L99 1150 97 1117 107 1080 90 1045 106 1002 94 951Z"/>
+</svg>
