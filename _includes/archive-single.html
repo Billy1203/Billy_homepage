@@ -1,101 +1,35 @@
-{% include base_path %}
-
-{% if post.header.teaser %}
-  {% capture teaser %}{{ post.header.teaser }}{% endcapture %}
-{% else %}
-  {% assign teaser = site.teaser %}
-{% endif %}
-
-{% if post.id %}
-  {% assign title = post.title | markdownify | remove: "<p>" | remove: "</p>" %}
-  {% assign title_zh = post.title_zh | default: post.title | markdownify | remove: "<p>" | remove: "</p>" %}
-{% else %}
-  {% assign title = post.title %}
-  {% assign title_zh = post.title_zh | default: post.title %}
-{% endif %}
-
-<div class="{{ include.type | default: "list" }}__item">
-  <article class="archive__item" itemscope itemtype="http://schema.org/CreativeWork">
-    {% if include.type == "grid" and teaser %}
-      <div class="archive__item-teaser">
-        <img src=
-          {% if teaser contains "://" %}
-            "{{ teaser }}"
-          {% else %}
-            "{{ teaser | prepend: "/images/" | relative_url }}"
-          {% endif %}
-          alt=""
-          loading="lazy"
-          decoding="async">
-      </div>
+{% assign title_en = post.title | default: post.title_zh | markdownify | remove: '<p>' | remove: '</p>' | strip %}
+{% assign title_zh = post.title_zh | default: post.title | markdownify | remove: '<p>' | remove: '</p>' | strip %}
+{% assign status = post.status | default: post.status_zh | strip %}
+<div class="{{ include.type | default: 'list' }}__item" id="entry-{{ post.url | slugify }}" data-entry>
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    {% if include.type == "grid" and post.header.teaser %}
+      {% assign teaser = post.header.teaser %}
+      {% unless teaser contains '://' %}{% assign teaser = teaser | prepend: '/images/' | relative_url %}{% endunless %}
+      <div class="archive__item-teaser"><img src="{{ teaser }}" alt="" loading="lazy" decoding="async"></div>
     {% endif %}
-
-    <h2 class="archive__item-title" itemprop="headline">
-      {% if post.link %}
-        <a href="{{ post.link }}">{% include i18n-text.html en=title zh=title_zh %}</a>
-        <a href="{{ post.url | relative_url }}" rel="permalink">
-          <i class="fa fa-link" aria-hidden="true"></i>
-          <span class="sr-only">Permalink</span>
-        </a>
-      {% else %}
-        <a href="{{ post.url | relative_url }}" rel="permalink">{% include i18n-text.html en=title zh=title_zh %}</a>
+    <p class="archive__item-excerpt archive__item-meta">
+      {% if post.date %}<time datetime="{{ post.date | date: '%F' }}">{{ post.date | date: '%Y' }}</time>{% endif %}
+      {% assign project_type = post.type | default: post.type_zh %}
+      {% if post.collection == "projects" and project_type %}
+        <span>{% include i18n-text.html en=post.type zh=post.type_zh %}</span>
       {% endif %}
-    </h2>
-
-    {% if post.read_time %}
-      <p class="page__meta"><i class="fa fa-clock-o" aria-hidden="true"></i> {% include read-time.html %}</p>
-    {% endif %}
-
-    {% if post.collection == 'projects' %}
-      <p class="archive__item-excerpt archive__item-meta">
-        {% capture project_meta_en %}{{ post.type }}{% if post.venue %}, <i>{{ post.venue }}</i>{% endif %}{% if post.date %}, {{ post.date | default: "1900-01-01" | date: "%Y" }}{% endif %}{% endcapture %}
-        {% capture project_meta_zh %}{{ post.type_zh | default: post.type }}{% if post.venue %}，<i>{{ post.venue_zh | default: post.venue }}</i>{% endif %}{% if post.date %}，{{ post.date | default: "1900-01-01" | date: "%Y" }}{% endif %}{% endcapture %}
-        {% include i18n-text.html en=project_meta_en zh=project_meta_zh %}
-      </p>
-    {% elsif post.collection == 'publications' %}
-      {% if post.citation %}
-        <p class="archive__item-authors">{{ post.citation | split: ' (' | first | escape }}</p>
+      {% if status != "" %}
+        <span>{% include i18n-text.html en=status zh=post.status_zh %}</span>
+      {% elsif post.venue or post.venue_zh %}
+        <span>{% include i18n-text.html en=post.venue zh=post.venue_zh %}</span>
       {% endif %}
-      {% if post.venue %}
-        <p class="archive__item-excerpt archive__item-meta">
-          {% capture publication_meta_en %}Published in <i>{{ post.venue }}</i>, {{ post.date | default: "1900-01-01" | date: "%Y" }}{% endcapture %}
-          {% capture publication_meta_zh %}发表于 <i>{{ post.venue_zh | default: post.venue }}</i>，{{ post.date | default: "1900-01-01" | date: "%Y" }}{% endcapture %}
-          {% include i18n-text.html en=publication_meta_en zh=publication_meta_zh %}
-        </p>
-      {% elsif post.status or post.status_zh %}
-        <p class="archive__item-excerpt archive__item-meta">
-          {% capture publication_status_en %}{{ post.status | default: "In progress" }}{% if post.date %}, {{ post.date | default: "1900-01-01" | date: "%Y" }}{% endif %}{% endcapture %}
-          {% capture publication_status_zh %}{{ post.status_zh | default: post.status | default: "进行中" }}{% if post.date %}，{{ post.date | default: "1900-01-01" | date: "%Y" }}{% endif %}{% endcapture %}
-          {% include i18n-text.html en=publication_status_en zh=publication_status_zh %}
-        </p>
-      {% elsif post.date %}
-        <p class="archive__item-excerpt archive__item-meta">
-          {% capture submitted_en %}Submitted on {{ post.date | default: "1900-01-01" | date: "%B %d, %Y" }}{% endcapture %}
-          {% capture submitted_zh %}提交于 {{ post.date | default: "1900-01-01" | date: "%Y年%-m月%-d日" }}{% endcapture %}
-          {% include i18n-text.html en=submitted_en zh=submitted_zh %}
-        </p>
-      {% endif %}
-    {% elsif post.date %}
-      {% capture post_date_en %}{{ post.date | default: "1900-01-01" | date: "%B %d, %Y" }}{% endcapture %}
-      {% capture post_date_zh %}{{ post.date | default: "1900-01-01" | date: "%Y年%-m月%-d日" }}{% endcapture %}
-      <p class="page__date">
-        <strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {% include i18n-text.html en="Published:" zh="发布：" %}</strong>
-        {% include i18n-text.html en=post_date_en zh=post_date_zh %}
-      </p>
+    </p>
+    {% assign level = 2 %}
+    {% if post.collection == 'publications' %}{% assign level = 3 %}{% endif %}
+    <h{{ level }} class="archive__item-title" itemprop="headline">
+      <a href="{{ post.link | default: post.url | relative_url }}" rel="permalink">{% include i18n-text.html en=title_en zh=title_zh %}</a>
+    </h{{ level }}>
+    {% if post.citation contains ' (' %}
+      <p class="archive__item-authors">{{ post.citation | split: ' (' | first | escape }}</p>
     {% endif %}
-
-    {% if post.excerpt and post.status == nil and post.status_zh == nil %}
-      {% capture excerpt_en %}{{ post.excerpt | markdownify | remove: "<p>" | remove: "</p>" }}{% endcapture %}
-      {% capture excerpt_zh %}{{ post.excerpt_zh | default: post.excerpt | markdownify | remove: "<p>" | remove: "</p>" }}{% endcapture %}
-      <p class="archive__item-excerpt" itemprop="description">
-        {% include i18n-text.html en=excerpt_en zh=excerpt_zh %}
-        {% if site.read_more == 'enabled' %}
-          <strong><a href="{{ post.url | relative_url }}" rel="permalink">{% include i18n-text.html en="Read more" zh="继续阅读" %}</a></strong>
-        {% endif %}
-      </p>
-    {% endif %}
-
-    {% if post.collection == 'publications' and post.paperurl %}
+    {% if status == "" %}{% include archive-excerpt.html %}{% endif %}
+    {% if post.paperurl %}
       <p class="archive__item-resources"><a href="{{ post.paperurl | escape }}" target="_blank" rel="noopener">{% include i18n-text.html en="Read paper ↗" zh="阅读论文 ↗" %}</a></p>
     {% endif %}
   </article>

@@ -2,7 +2,8 @@
   font-family: Pixelify;
   src: url("../fonts/PixelifySans/PixelifySans.woff2") format("woff2");
   font-weight: 400 700;
-  font-display: swap;
+  // If the preload misses first paint, keep the fallback stable for this visit.
+  font-display: optional;
 }
 :root {
   --site-bg: #fffaf0;
@@ -76,14 +77,15 @@ body { background: var(--site-bg); }
   .site-links { gap: clamp(22px, 2.8vw, 52px); }
   .site-brand {
     gap: 10px;
-    font: 700 27px/1 Pixelify, monospace;
+    font: 700 27px/1 Pixelify, Arial, sans-serif;
     letter-spacing: -.05em;
     white-space: nowrap;
   }
+  .site-brand span { transition: none; }
   .site-brand img { transition: transform .2s; }
   .site-brand:hover img { transform: translateY(-3px) rotate(-7deg); }
   .site-tools { gap: 10px; }
-  #language-toggle button, #theme-toggle button, summary {
+  #language-toggle button, #theme-toggle button, [data-reading-toggle], summary {
     position: static;
     justify-content: center;
     gap: 8px;
@@ -100,18 +102,26 @@ body { background: var(--site-bg); }
     color: inherit;
     &:hover { background: var(--site-bg-accent); }
   }
+  [data-reading-toggle] {
+    font: 600 18px/1 Georgia, serif;
+    &[aria-expanded="true"] { background: var(--site-bg-accent); color: var(--site-link); }
+  }
   #language-toggle button { padding: 0 6px; min-width: 68px; }
   #theme-toggle { display: flex; align-items: center; gap: 10px; }
   #theme-toggle::before { content: ""; display: block; height: 18px; border-left: 1px solid var(--site-border-strong); }
   #theme-icon { width: 22px; height: 22px; }
   .site-menu { display: none; }
 }
-.no-js .site-bar #language-toggle, .no-js .site-bar #theme-toggle,
+.no-js [data-reading-toggle], .no-js .site-bar #language-toggle, .no-js .site-bar #theme-toggle,
 html:not([data-theme="dark"]) .icon-sun, html[data-theme="dark"] .icon-moon { display: none; }
 .page-home {
   .site-header { border-bottom: 2px solid var(--ink); }
   .site-bar { max-width: 1840px; }
   .site-bar span, .studio-intro h1, .studio-intro p, .i18n-switch, .i18n-switch > span, .studio-link { transition: none; }
+}
+@media (max-width: 940px) and (min-width: 851px) {
+  .site-bar .site-links { gap: 16px; }
+  .site-bar .site-tools { gap: 3px; }
 }
 @media (max-width: 850px) {
   .site-bar {
@@ -158,6 +168,13 @@ html:not([data-theme="dark"]) .icon-sun, html[data-theme="dark"] .icon-moon { di
     .site-tools, #theme-toggle { gap: 2px; }
     #theme-toggle::before { display: none; }
   }
+}
+@media (max-width: 360px) {
+  .site-bar #language-toggle button { min-width: 62px; padding-inline: 3px; }
+  .site-bar .site-tools { gap: 1px; }
+}
+@media (max-width: 319px) {
+  .site-bar .site-brand span { display: none; }
 }
 @media (max-width: 350px) {
   .site-bar { padding: 0 5px 0 8px; }
@@ -302,7 +319,7 @@ html[data-language="zh"] .studio-intro h1 { font-size: clamp(38px, unquote("min(
   &::after {
     content: "";
     position: absolute;
-    z-index: -1;
+    z-index: -2;
     inset: 0;
     background: var(--illustration) center bottom / 100% auto no-repeat;
     filter: var(--art-filter);
@@ -325,7 +342,7 @@ html[data-language="zh"] .studio-intro h1 { font-size: clamp(38px, unquote("min(
   .studio-map::before {
     content: "";
     position: absolute;
-    z-index: -1;
+    z-index: -2;
     inset: auto 0 94%;
     height: 135%;
     background: var(--portrait) center top / 100% auto no-repeat;
@@ -460,15 +477,6 @@ html[data-language="zh"] .studio-intro h1 { font-size: clamp(38px, unquote("min(
   &[open] .clock-chevron { transform: rotate(225deg); }
 }
 .clock-chevron { width: 7px; height: 7px; margin-left: 3px; transform: rotate(45deg); border-left: 2px solid; border-top: 2px solid; }
-.clock-list {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + 12px);
-  width: 204px;
-  padding: 6px 16px;
-  div { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; }
-  div + div { border-top: 1px dashed #172b4050; }
-}
 .radio-bars {
   display: inline-flex;
   align-items: center;
@@ -551,7 +559,7 @@ $desk-layout: "(aspect-ratio > 4/5)";
   .studio-tag { font-size: 13px; padding: 6px; }
   .studio-tools { padding-inline: 9px; }
   .studio-control { gap: 5px; padding-inline: 7px; font-size: 12px; }
-  .clock-chevron { display: none; }
+  .clock-chevron { width: 6px; height: 6px; margin-left: 0; }
 }
 @media (orientation: portrait) and (max-height: 660px) {
   .studio-map { grid-auto-rows: 42px; gap: 8px; }
@@ -599,7 +607,6 @@ $desk-layout: "(aspect-ratio > 4/5)";
 }
 @media (orientation: landscape) and (max-height: 590px), (max-width: 880px) and #{$desk-layout} {
   .studio-tools { top: 12px; bottom: auto; }
-  .clock-list { top: calc(100% + 8px); bottom: auto; }
   .studio-clocks .i18n-switch { font-size: 12px; }
   .studio-control { padding: 5px 7px; }
   .studio-link--publications .studio-tag { left: 110%; }

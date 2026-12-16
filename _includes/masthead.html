@@ -1,16 +1,23 @@
+{% assign parent_url = page.collection | prepend: '/' | append: '/' %}
 {% capture site_links %}
   {% for link in site.data.navigation.main %}
-    <li><a href="{{ link.url | relative_url }}"{% if page.url contains link.url and link.url != '/' %} aria-current="{% if page.url == link.url %}page{% else %}location{% endif %}"{% endif %}>{% include i18n-text.html en=link.title zh=link.title_zh %}</a></li>
+    <li><a href="{{ link.url | relative_url }}"{% if page.url == link.url or parent_url == link.url %} aria-current="{% if page.url == link.url %}page{% else %}location{% endif %}"{% endif %}>{% include i18n-text.html en=link.title zh=link.title_zh %}</a></li>
   {% endfor %}
 {% endcapture %}
+{% unless page.layout == 'studio' %}
+  <a class="skip-main" href="#main">{% include i18n-text.html en="Skip to content" zh="跳到正文" %}</a>
+{% endunless %}
 <header class="site-header">
   <nav class="site-bar" aria-label="Main navigation" data-i18n-aria-label-en="Main navigation" data-i18n-aria-label-zh="主导航">
-    <a class="site-brand" href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>
+    <a class="site-brand" aria-label="Billy Xue" href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>
       <img src="{{ '/images/billy-pixel.svg' | relative_url }}" alt="" width="42" height="42">
       <span>Billy Xue</span>
     </a>
     <ul class="site-links">{{ site_links }}</ul>
     <div class="site-tools">
+      {% unless page.layout == 'studio' %}
+        <button type="button" data-reading-toggle aria-controls="reading-panel" aria-expanded="false" aria-label="Reading settings" data-i18n-aria-label-en="Reading settings" data-i18n-aria-label-zh="阅读设置">Aa</button>
+      {% endunless %}
       <div id="language-toggle">
         <button type="button" aria-label="Switch language">
           <span class="greedy-nav__language-label">EN / 中</span>

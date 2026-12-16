@@ -1,0 +1,17 @@
+# New entries use the key. Aliases keep the original bilingual front matter valid.
+- key: trip
+  en: Trip
+  zh: 旅行
+  aliases: ["Trip ✈️", "旅行 ✈️"]
+- key: essay
+  en: Essay
+  zh: 随笔
+  aliases: ["Essay ✍️", "随笔 ✍️"]
+- key: relocation
+  en: Move
+  zh: 驻留
+  aliases: ["Move 🏠", "Relocation 🏠", "搬迁 🏠", "驻留 🏠"]
+- key: journey
+  en: Journey
+  zh: 途中
+  aliases: ["Journey ☀️", "途中 ☀️"]

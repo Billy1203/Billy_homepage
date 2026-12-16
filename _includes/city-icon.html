@@ -1,0 +1,20 @@
+<svg class="city-icon" width="24" height="24" viewBox="0 0 24 24" fill="#213646" shape-rendering="crispEdges" aria-hidden="true">
+  {% case include.name %}
+    {% when 'shenzhen' %}
+      <path d="M1 19h2V9h5v5h1V7h1V4h1V2h2v2h1v3h1v8h1v-4h5v8h2v2H1z"/>
+      <path fill="#63aebd" d="M4 10h3v9H4zm6-2h4v11h-4zm1-3h2v3h-2zm6 7h3v7h-3z"/>
+      <path fill="#fff3d0" d="M11 8h1v10h-1zm-6 3h1v2H5zm13 2h1v3h-1z"/>
+      <path fill="#36868b" d="M2 22h6v1H2zm9 0h9v1h-9z"/>
+    {% when 'london' %}
+      <path d="M11 1h2v3h1v2h1v2h2v6h-1v6h2v2H6v-2h2v-6H7V8h2V6h1V4h1z"/>
+      <path fill="#da9149" d="M10 7h4v1h-4zm-2 2h8v4H8zm1 5h6v6H9z"/>
+      <path fill="#ffe1a3" d="M10 9h4v4h-4zm0 6h1v4h-1zm3 0h1v4h-1z"/>
+      <path d="M11 9h1v2h2v1h-3z"/>
+    {% when 'new-york' %}
+      <path d="M3 5h5v2H7v4h2V9H8V7h2V5h1v2h2V4h1v3h2V5h1v2h2v2h-2v4h2v4h-2v2h1v2h2v2H6v-2h2v-3h1v-4H7v-2H5V7H3z"/>
+      <path fill="#5da69a" d="M6 7h1v4h2v1h2V9h5v5h2v2h-2v3h-6v-6H8v-1H6z"/>
+      <path fill="#aedbbb" d="M12 9h3v3h-3zm-1 5h2v2h-1v2h-1z"/>
+      <path fill="#dd6f3b" d="M5 0h1v2h1v2H4V2h1z"/>
+      <path fill="#c99360" d="M9 20h8v1H9z"/>
+  {% endcase %}
+</svg>

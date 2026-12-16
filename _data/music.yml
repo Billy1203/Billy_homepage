@@ -7,6 +7,8 @@
   src: /assets/audio/paper-and-coffee.mp3
   style: Soft lo-fi
   style_zh: 轻柔 Lo-fi
+  description: "Soft lo-fi chords with a quiet bass line and a light beat."
+  description_zh: "柔和的 Lo-fi 和弦，配上低音和轻快的鼓点。"
   source: /music/
   cover:
 - title: Window Light
@@ -16,6 +18,8 @@
   src: /assets/audio/window-light.mp3
   style: Quiet keys
   style_zh: 安静键盘器乐
+  description: "An unhurried melody played on synthesized keys."
+  description_zh: "合成键盘奏出一段舒缓的旋律。"
   source: /music/
   cover:
 - title: After Hours
@@ -25,5 +29,7 @@
   src: /assets/audio/after-hours.mp3
   style: Ambient electronic
   style_zh: 氛围电子
+  description: "A short melody repeats over a bed of electronic tones."
+  description_zh: "绵长的电子音色中，反复奏响一小段乐句。"
   source: /music/
   cover:

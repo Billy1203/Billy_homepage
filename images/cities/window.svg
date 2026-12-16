@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" preserveAspectRatio="none">
+  <!-- Use the desk's own coordinates. Keep its clouds, vines, lamp and silhouette. -->
+  <defs>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="204" x2="0" y2="611">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".265" stop-color="white"/>
+      <stop offset=".85" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="edge" x="-5%" y="-15%" width="110%" height="130%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="outline">
+      <feGaussianBlur stdDeviation=".65"/>
+    </filter>
+    <mask id="foreground" maskUnits="userSpaceOnUse" x="0" y="0" width="1672" height="941">
+      <rect width="1672" height="941" fill="white"/>
+      <path filter="url(#outline)" fill-rule="evenodd" d="
+        M748 621L750 583 751 581 756 572 753 570 753 564 758 561Q770 532 798 521L796 514 801 519Q809 515 815 517Q822 511 830 508Q842 499 857 514Q865 514 869 517Q898 529 913 564L916 566 915 571 912 572 916 581 918 583 919 621Z
+        M244 604L246 594Q251 582 269 587L338 527Q336 512 346 515Q347 500 353 495Q370 479 381 503Q392 499 395 506L405 530Q436 536 448 561Q451 571 433 581Q401 601 366 599Q359 599 360 585Q359 558 372 542L359 542Q355 548 348 548L308 585 279 612Z
+        M350 521Q350 501 362 494Q370 491 374 504Q365 508 369 530Z
+        M339 537L342 543 305 575 287 582Z
+        M250 597Q252 588 265 590Z
+        M272 600L288 591 274 603Z
+        M449 620L450 589Q450 582 458 583L727 585Q738 584 738 593V620Z
+        M934 620V594Q934 588 941 588H1212Q1222 587 1223 595V620Z"/>
+    </mask>
+  </defs>
+  <g mask="url(#foreground)">
+    <g filter="url(#edge)">
+      <path fill="url(#sky)" d="M187 162H1485L1520 348 1510 391 1536 426 1520 463 1534 504 1520 557 1540 630H228L202 590 159 577 161 495 184 449 159 421 178 380 161 326Z"/>
+      <path fill="white" d="M159 523H235L223 583 191 590 168 579 159 570Z"/>
+    </g>
+  </g>
+</svg>

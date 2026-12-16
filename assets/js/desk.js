@@ -1,19 +1,20 @@
 (function () {
   'use strict';
   const clocks = document.querySelector('.studio-clocks');
-  const times = Array.from(clocks.querySelectorAll('time'), element => ({
-    element,
-    formatter: new Intl.DateTimeFormat('en-GB', {
-      timeZone: element.dataset.zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-    })
-  }));
+  const times = Array.from(clocks.querySelectorAll('time'));
+  const formats = new Map();
+  times.forEach(({dataset: {zone}}) => {
+    if (!formats.has(zone)) formats.set(zone, new Intl.DateTimeFormat('en-GB', {
+      timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }));
+  });
   let minuteTimer;
   function updateTime() {
     clearTimeout(minuteTimer);
     if (document.hidden) return;
     const now = new Date();
-    times.forEach(({element, formatter}) => {
-      element.textContent = formatter.format(now);
+    times.forEach(element => {
+      element.textContent = formats.get(element.dataset.zone).format(now);
       element.dateTime = now.toISOString();
     });
     minuteTimer = setTimeout(updateTime, 60000 - now.getTime() % 60000);

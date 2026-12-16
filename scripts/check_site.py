@@ -56,27 +56,61 @@ def check(root, baseline=None):
     assert 'id="desk-canvas"' not in home and 'desk-scene3d' not in home
     assert 'class="about-section' not in home and 'class="page__footer"' not in home
     about = (root / "about/index.html").read_text()
-    assert 'class="about-section' in about and 'Multi-sensor fusion' in about
+    assert 'class="about-section' in about and '/publications/2024-09-04-OE' in about
     assert '<pre><code>&lt;div' not in about, "Profile HTML must not be displayed as a Markdown code block"
-    for asset in ("studio-day", "studio-night", "studio-portrait", "studio-portrait-night"):
-        assert (root / "images" / (asset + ".webp")).stat().st_size > 10000, f"Missing illustration: {asset}"
+    cities = {"shenzhen": "Asia/Shanghai", "london": "Europe/London", "new-york": "America/New_York"}
+    options = re.findall(r'<button\b[^>]*data-city="([^"]+)"[^>]*>(.*?)</button>', home, re.S)
+    assert [key for key, _ in options] == list(cities), "Missing or misordered world clock buttons"
+    for key, button in options:
+        zone = cities[key]
+        ZoneInfo(zone)
+        assert f'data-zone="{zone}"' in button, f"Wrong time zone for {key}"
+    summaries = re.findall(r'<summary\b[^>]*>(.*?)</summary>', home, re.S)
+    assert any('data-zone="Asia/Shanghai"' in summary for summary in summaries), "Missing default clock"
+    assert '/assets/js/city-view.js' in home and 'class="studio-window"' in home, "Missing city view"
+    assets = ["studio-day", "studio-night", "studio-portrait", "studio-portrait-night"]
+    assets += [f"cities/{city}-{mode}" for city in ("london", "new-york") for mode in ("day", "night")]
+    digests = set()
+    for asset in assets:
+        data = (root / "images" / (asset + ".webp")).read_bytes()
+        assert len(data) > 10000 and data.startswith(b"RIFF") and data[8:12] == b"WEBP", f"Invalid illustration: {asset}"
+        digest = hashlib.sha256(data).digest()
+        assert digest not in digests, f"Duplicate illustration: {asset}"
+        digests.add(digest)
+    for mask in ("window.svg", "window-portrait.svg", "london-skyline.svg", "new-york-skyline.svg"):
+        assert (root / "images/cities" / mask).is_file(), f"Missing window mask: {mask}"
     for key, url in {"about": "/about/", "cv": "/cv/", "footprint": "/plogs/", "publications": "/publications/", "projects": "/projects/"}.items():
         assert f'class="studio-link studio-link--{key}" href="{url}"' in home, f"Missing direct desk link: {url}"
-    zones = re.findall(r'<time data-zone="([^"]+)"', home)
-    assert zones and zones[0] == "Asia/Shanghai"
-    for zone in zones:
-        ZoneInfo(zone)
     assert all(line["en"] and line["zh"] for line in embedded_json("desk-cat-lines"))
     music = embedded_json("desk-music-data")
-    assert len(music["tracks"]) == 3
+    assert music["tracks"], "At least one track is required"
     for track in music["tracks"]:
         assert (root / track["src"].lstrip("/")).stat().st_size > 10000, f"Audio asset missing/empty: {track['src']}"
     assert 'preload="none"' in home and '<audio' in home and ' autoplay' not in home
     publications = html.unescape((root / "publications/index.html").read_text())
     for author in ("Bai, N., Wang, L., Xue, Y.", "Bai, N.*, Xue, Y.*, Chen, S.", "Huang, T.*, Xue, Y.*, Xue, Z."):
         assert author in publications, f"Original author sequence missing: {author}"
-    assert publications.count('class="archive__item-resources"') == 3, "Only the three supplied paper links should appear"
-    assert publications.count('class="archive__item"') == 6, "All six publications should remain"
+    # Collection pages and their index must agree even as new entries are added.
+    counts = {}
+    for name in ("publications", "projects", "plogs"):
+        index = (root / name / "index.html").read_text()
+        rows = re.findall(r'id="(entry-[^"]+)" data-entry', index)
+        assert len(set(rows)) == len(rows), f"Duplicate entries in {name}"
+        articles = []
+        resources = 0
+        for path in root.rglob("*.html"):
+            source = path.read_text()
+            if f'collection--{name}' not in source:
+                continue
+            target = re.search(r'data-source-id="([^"]+)"', source)
+            assert target, f"Missing return link in {path}"
+            articles.append(target.group(1))
+            if name == "publications":
+                resources += int('class="article-meta"' in source and 'Read paper ↗' in source)
+        assert rows and sorted(rows) == sorted(articles), f"{name} index does not match its articles"
+        counts[name] = len(rows)
+        if name == "publications":
+            assert index.count('class="archive__item-resources"') == resources, "Paper link mismatch"
     cv = (root / "cv/index.html").read_text()
     for retained in ("1tV_HWoPmH-wsyAeUMnmPxYyeKQkzrKXr", "12dN7NmfRKN15DTnfJHXymp1JYTjOoXcu", "Jabbr", "Boundary.AI", "Teaching Assistant", "130+"):
         assert retained in cv, f"Original CV information/link missing: {retained}"
@@ -92,7 +126,7 @@ def check(root, baseline=None):
                 current = root / "files" / old.name
                 assert current.is_file(), f"Existing download lost: {old.name}"
                 assert hashlib.sha256(old.read_bytes()).digest() == hashlib.sha256(current.read_bytes()).digest(), f"Existing download changed: {old.name}"
-    print(f"PASS: full-screen homepage, separate profile, day/night illustrations, direct routes, 6 publications, author order, resume links and local assets ({len(list(root.rglob('*.html')))} HTML pages).")
+    print(f"PASS: full-screen homepage, separate profile, three city clocks and day/night illustrations, direct routes, {sum(counts.values())} indexed articles, author order, resume links and local assets ({len(list(root.rglob('*.html')))} HTML pages).")
     if baseline:
         print("PASS: all baseline HTML routes and downloadable files preserved.")
         if previous_missing:

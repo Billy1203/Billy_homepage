@@ -1,0 +1,7 @@
+{%- assign plog_kind = nil -%}
+{%- for kind in site.data.plog_types -%}
+  {%- if kind.key == include.value or kind.aliases contains include.value -%}
+    {%- assign plog_kind = kind -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}

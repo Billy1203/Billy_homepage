@@ -1,56 +1,14 @@
-{% include base_path %}
-
-{% if post.header.teaser %}
-  {% capture teaser %}{{ post.header.teaser }}{% endcapture %}
-{% else %}
-  {% assign teaser = site.teaser %}
-{% endif %}
-
-{% if post.id %}
-  {% assign title = post.title | markdownify | remove: "<p>" | remove: "</p>" %}
-  {% assign title_zh = post.title_zh | default: post.title | markdownify | remove: "<p>" | remove: "</p>" %}
-{% else %}
-  {% assign title = post.title %}
-  {% assign title_zh = post.title_zh | default: post.title %}
-{% endif %}
-
-<li class="{{ include.type | default: 'list' }}__item">
-  <article class="archive__item" itemscope itemtype="http://schema.org/CreativeWork">
-
-    {% if include.type == "grid" and teaser %}
-    <div class="archive__item-teaser">
-      <img
-              src="{% if teaser contains '://' %}{{ teaser }}{% else %}{{ teaser | prepend: '/images/' | relative_url }}{% endif %}"
-              alt=""
-              loading="lazy"
-              decoding="async">
-    </div>
-    {% endif %}
-
-    <h3 class="archive__item-title" itemprop="headline">
-      {% if post.link %}
-      <a href="{{ post.link }}">{% include i18n-text.html en=title zh=title_zh %}</a>
-      <a href="{{ post.url | relative_url }}" rel="permalink">
-        <i class="fa fa-link" aria-hidden="true"></i>
-        <span class="sr-only">Permalink</span>
-      </a>
-      {% else %}
-      <a href="{{ post.url | relative_url }}" rel="permalink">{% include i18n-text.html en=title zh=title_zh %}</a>
-      {% endif %}
+{% assign status = post.status | default: post.status_zh | strip %}
+<li class="list__item">
+  <article class="archive__item">
+    <h3 class="archive__item-title">
+      <a href="{{ post.url | relative_url }}" rel="permalink">{% include i18n-text.html en=post.title zh=post.title_zh %}</a>
     </h3>
-
-    {% if post.read_time %}
-    <p class="page__meta">
-      <i class="fa fa-clock-o" aria-hidden="true"></i>
-      {% include read-time.html %}
+    <p class="archive__item-excerpt">
+      {% if status != "" %}{% include i18n-text.html en=status zh=post.status_zh %} ·
+      {% elsif post.venue or post.venue_zh %}{% include i18n-text.html en=post.venue zh=post.venue_zh %} · {% endif %}
+      {{ post.date | date: '%Y' }}
     </p>
-    {% endif %}
-
-    {% if post.venue %}
-    <p class="archive__item-excerpt" itemprop="description">
-      {{ post.citation }}
-    </p>
-    {% endif %}
-
+    {% if post.citation contains ' (' %}<p class="archive__item-authors">{{ post.citation | split: ' (' | first | escape }}</p>{% endif %}
   </article>
 </li>

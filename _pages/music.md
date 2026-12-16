@@ -4,6 +4,8 @@ title: Music at the desk
 title_zh: 桌边音乐
 permalink: /music/
 author_profile: false
+show_page_title: false
+content_width: wide
 player:
   en:
     heading: Desk radio
@@ -43,23 +45,40 @@ player:
     empty: 尚未配置音乐。
 ---
 
-
-<div class="lang-en" markdown="1">
-Desk radio plays three 48-second instrumentals composed in code for this site. Choose a track to listen.
-
-- [**Paper & Coffee**]({{ site.data.music[0].src | relative_url }}) pairs soft lo-fi chords with a quiet bass line and a light beat.
-- [**Window Light**]({{ site.data.music[1].src | relative_url }}) unfolds slowly on synthesized keys.
-- [**After Hours**]({{ site.data.music[2].src | relative_url }}) repeats a short melody over a bed of electronic tones.
-
-The tracks were synthesized without third-party recordings, samples or melodies. The audio and [the code that generates it]({{ '/assets/audio/generate.py' | relative_url }}) are available under the MIT license.
+<div class="music-page">
+  <a class="desk-return" href="{{ '/' | relative_url }}"><span aria-hidden="true">←</span>{% include i18n-text.html en="Back to the desk" zh="返回书桌" %}</a>
+  <h1 class="page__title">{% include i18n-text.html en=page.title zh=page.title_zh %}</h1>
+  <div class="music-list">
+    {% for track in site.data.music %}
+      {% assign title = track.title | escape %}
+      {% assign title_zh = track.title_zh | default: track.title | escape %}
+      {% assign description = track.description | default: track.style | escape %}
+      {% assign description_zh = track.description_zh | default: track.style_zh | default: description | escape %}
+      <section class="music-track">
+        <div>
+          <h2 id="track-{{ forloop.index }}"><span aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>{% include i18n-text.html en=title zh=title_zh %}</h2>
+          <p>{% include i18n-text.html en=description zh=description_zh %}</p>
+          {% if track.source and track.source != page.url %}
+            {% assign source = track.source %}
+            {% unless source contains '://' %}{% assign source = source | relative_url %}{% endunless %}
+            <a href="{{ source | escape }}">{% include i18n-text.html en=track.artist zh=track.artist_zh %} ↗</a>
+          {% endif %}
+        </div>
+        <audio controls preload="none" src="{{ track.src | relative_url | escape }}" aria-labelledby="track-{{ forloop.index }}">
+          <a href="{{ track.src | relative_url | escape }}">{% include i18n-text.html en=title zh=title_zh %} (MP3)</a>
+        </audio>
+      </section>
+    {% else %}
+      <p>{% include i18n-text.html en=page.player.en.empty zh=page.player.zh.empty %}</p>
+    {% endfor %}
+  </div>
+  <div class="music-credits">
+    <p class="lang-en">Each original piece lasts 48 seconds and was synthesized without third-party samples, melodies or recordings. The tracks and <a href="{{ '/assets/audio/generate.py' | relative_url }}">the code that generates them</a> are available under the MIT license.</p>
+    <p class="lang-zh">本站的原创曲目每首 48 秒，全部由程序合成，没有使用第三方录音、采样或旋律。音频和<a href="{{ '/assets/audio/generate.py' | relative_url }}">生成音乐的代码</a>均采用 MIT 许可证。</p>
+  </div>
 </div>
-
-<div class="lang-zh" markdown="1">
-桌边电台收录了三首为本站编写的原创器乐小品，每首 48 秒。点击曲名即可收听。
-
-- [**纸页与咖啡**]({{ site.data.music[0].src | relative_url }}) 用柔和的 Lo-fi 和弦，配上低音和轻快的鼓点。
-- [**窗边的光**]({{ site.data.music[1].src | relative_url }}) 以合成键盘奏出一段舒缓的旋律。
-- [**夜深以后**]({{ site.data.music[2].src | relative_url }}) 在绵长的电子音色中，反复奏响一小段乐句。
-
-三首曲子全部由程序合成，没有使用第三方录音、采样或旋律。音频和[生成这些音乐的代码]({{ '/assets/audio/generate.py' | relative_url }})均采用 MIT 许可证。
-</div>
+<script>
+  document.querySelector('.music-list').addEventListener('play', function (event) {
+    this.querySelectorAll('audio').forEach(track => { if (track !== event.target) track.pause(); });
+  }, true);
+</script>

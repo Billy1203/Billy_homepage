@@ -5,6 +5,10 @@ const path = require('node:path');
 const vm = require('node:vm');
 const html = fs.readFileSync(path.join(process.argv[2] || '_site', 'index.html'), 'utf8');
 const lines = html.match(/<script id="desk-cat-lines"[^>]*>(.*?)<\/script>/s)[1];
+let now = '2026-07-15T12:34:56Z';
+class ClockDate extends Date {
+  constructor() { super(now); }
+}
 
 function element() {
   const listeners = {};
@@ -35,16 +39,26 @@ clocks.querySelector = () => ({focus() { focused = true; }});
 window.SiteTheme = { toggle() { toggles++; } };
 const timers = new Map();
 vm.runInNewContext(fs.readFileSync('assets/js/desk.js', 'utf8'), {
-  document, window, setTimeout(fn, delay) { timers.set(fn, delay); return fn; },
+  document, window, Date: ClockDate, setTimeout(fn, delay) { timers.set(fn, delay); return fn; },
   clearTimeout: id => timers.delete(id)
 });
-assert(times.length > 1 && times.every(time => /^\d\d:\d\d$/.test(time.textContent)));
+function checkClocks(london, newYork) {
+  const readings = Object.fromEntries(times.map(time => [time.dataset.zone, time.textContent]));
+  assert.deepEqual(readings, {'Asia/Shanghai': '20:34', 'Europe/London': london, 'America/New_York': newYork});
+  assert.equal([...timers.values()][0], 4000, 'Update on the next minute boundary');
+}
+checkClocks('13:34', '08:34');
 document.hidden = true;
 document.fire('visibilitychange');
 assert.equal(timers.size, 0);
+now = '2026-12-15T12:34:56Z';
+// Change the displayed city before the clocks resume on the next visit.
+times[0].dataset.zone = 'America/New_York';
 document.hidden = false;
 document.fire('visibilitychange');
 assert.equal(timers.size, 1);
+checkClocks('12:34', '07:34');
+assert.equal(times[0].textContent, '07:34', 'The summary must keep the selected time zone after a clock tick');
 clocks.open = true;
 document.fire('keydown', {key: 'Escape'});
 assert(!clocks.open && focused);

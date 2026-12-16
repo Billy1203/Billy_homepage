@@ -1,0 +1,14 @@
+{% if page.url == '/plogs/' %}
+  {% assign search_en = 'Place, title or year' %}
+  {% assign search_zh = '地点、标题或年份' %}
+{% else %}
+  {% assign search_en = 'Title, author, venue or year' %}
+  {% assign search_zh = '标题、作者、期刊或年份' %}
+{% endif %}
+<div class="archive-search" role="search" hidden>
+  <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+  <input type="search" autocomplete="off" spellcheck="false" aria-label="{{ search_en }}" placeholder="{{ search_en }}"
+    data-i18n-aria-label-en="{{ search_en }}" data-i18n-aria-label-zh="{{ search_zh }}"
+    data-i18n-placeholder-en="{{ search_en }}" data-i18n-placeholder-zh="{{ search_zh }}">
+  <kbd aria-hidden="true">/</kbd>
+</div>

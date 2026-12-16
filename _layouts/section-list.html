@@ -15,15 +15,25 @@ layout: default
   {% endunless %}
 {% endif %}
 
-<div id="main" role="main"{% if page.watermark_label %} data-page-label-en="{{ page.watermark_label | strip_html | strip_newlines | escape_once }}"{% if page.watermark_label_zh %} data-page-label-zh="{{ page.watermark_label_zh | strip_html | strip_newlines | escape_once }}"{% endif %}{% endif %}>
+<div id="main" role="main" data-archive{% if page.watermark_label %} data-page-label-en="{{ page.watermark_label | strip_html | strip_newlines | escape_once }}"{% if page.watermark_label_zh %} data-page-label-zh="{{ page.watermark_label_zh | strip_html | strip_newlines | escape_once }}"{% endif %}{% endif %}>
   {% include sidebar.html %}
 
   <div class="page-watermark-shell archive-watermark-shell"{% if page.watermark_label %} data-page-label-en="{{ page.watermark_label | strip_html | strip_newlines | escape_once }}"{% if page.watermark_label_zh %} data-page-label-zh="{{ page.watermark_label_zh | strip_html | strip_newlines | escape_once }}"{% endif %}{% endif %}>
     <div class="archive page__inner-wrap archive-page">
       {% unless page.header.overlay_color or page.header.overlay_image or page.show_page_title == false %}
-        <h1 class="page__title">{% include i18n-text.html en=page.title zh=page.title_zh %}</h1>
+        <header class="archive-heading">
+          <h1 class="page__title">{% include i18n-text.html en=page.title zh=page.title_zh %}</h1>
+          {% if page.url == '/plogs/' or page.url == '/publications/' %}{% include archive-search.html %}{% endif %}
+        </header>
       {% endunless %}
       {{ content }}
+      {% if page.url == '/plogs/' or page.url == '/publications/' %}
+        <div class="sr-only" role="status" data-result-count></div>
+        <div class="archive-empty" data-empty hidden>
+          <p>{% include i18n-text.html en="No matches. Try fewer keywords or clear the filters." zh="没有找到匹配的内容。试试更短的关键词，或清空筛选。" %}</p>
+          <button type="button" data-clear>{% include i18n-text.html en="Show all" zh="查看全部" %}</button>
+        </div>
+      {% endif %}
     </div>
   </div>
 </div>

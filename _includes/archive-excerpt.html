@@ -1,0 +1,5 @@
+{% assign excerpt_en = post.excerpt | default: post.excerpt_zh | markdownify | strip_html | strip | truncatewords: 50 | truncate: 320 %}
+{% assign excerpt_zh = post.excerpt_zh | default: excerpt_en | markdownify | strip_html | strip | truncate: 150 %}
+{% if excerpt_en != "" or excerpt_zh != "" %}
+  <p class="archive__item-excerpt" itemprop="description">{% include i18n-text.html en=excerpt_en zh=excerpt_zh %}</p>
+{% endif %}

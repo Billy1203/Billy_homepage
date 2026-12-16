@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2172 724" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="horizon" x2="0" y2="1">
+      <stop offset=".37" stop-color="white" stop-opacity="0"/>
+      <stop offset=".48" stop-color="white"/>
+    </linearGradient>
+    <radialGradient id="wheel">
+      <stop offset=".64" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="2172" height="724" fill="url(#horizon)"/>
+  <path fill="white" d="M524 353L535 316 542 309 548 271H554L560 307 565 315 579 351V365H524Z"/>
+  <ellipse cx="1672" cy="326" rx="304" ry="174" fill="url(#wheel)"/>
+</svg>

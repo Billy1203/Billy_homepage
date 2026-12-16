@@ -2,16 +2,10 @@
 
 <!-- start custom head snippets -->
 
-{% unless page.layout == "studio" %}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:wght@400;500;600;700&family=Spectral:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:wght@400;500;600;700&family=Spectral:wght@400;500;600;700&display=swap"></noscript>
-{% endunless %}
 <link rel="icon" type="image/svg+xml" href="{{ '/images/billy-pixel.svg' | relative_url }}">
 <link rel="mask-icon" href="{{ '/images/billy-pixel.svg' | relative_url }}" color="#8bd4ee">
 <meta name="theme-color" content="#8bd4ee">
-<link rel="stylesheet" href="{{ '/assets/css/academicons.min.css' | relative_url }}">
+{% if page.author_profile %}<link rel="stylesheet" href="{{ '/assets/css/academicons.min.css' | relative_url }}">{% endif %}
 
 {% if page.mathjax %}
 <!-- Support for MathJax on pages that opt in with mathjax: true. -->

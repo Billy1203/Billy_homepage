@@ -1,122 +1,65 @@
-(function() {
-  var root = document.documentElement;
-  var displayMenus = document.querySelectorAll('.page__footer-display-menu');
-  var fontControls = document.querySelectorAll('[data-font-preset]');
-  var densityControls = document.querySelectorAll('[data-density-preset]');
-  var validPresets = ['default', 'comfortaa', 'georgia', 'verdana', 'system-sans', 'editorial', 'scholar', 'studio'];
-  var validDensities = ['balanced', 'compact', 'relaxed', 'wide'];
+(function () {
+  'use strict';
+  const panel = document.getElementById('reading-panel');
+  if (!panel) return;
+  const triggers = document.querySelectorAll('[data-reading-toggle]');
+  const options = panel.querySelectorAll('input[type="radio"]');
+  const root = document.documentElement;
+  const attributes = {
+    'font-preset': 'data-reading-font',
+    'reading-size': 'data-reading-size',
+    'reading-density': 'data-reading-leading'
+  };
+  let opener;
 
-  function getStoredValue(key) {
+  // Keep the fixed panel outside the footer's animation and stacking context.
+  document.body.appendChild(panel);
+  function syncOptions() {
+    options.forEach(option => {
+      const value = root.getAttribute(attributes[option.name]);
+      option.checked = value ? option.value === value : option.defaultChecked;
+    });
+  }
+  function apply(option) {
+    const { name, value, defaultChecked } = option;
+    if (defaultChecked) root.removeAttribute(attributes[name]);
+    else root.setAttribute(attributes[name], value);
     try {
-      return localStorage.getItem(key);
-    } catch (error) {
-      return null;
-    }
+      if (defaultChecked) localStorage.removeItem(name);
+      else localStorage.setItem(name, value);
+    } catch (error) { /* The current page still reflects the selection. */ }
   }
-
-  function setStoredValue(key, value, defaultValue) {
-    try {
-      if (value === defaultValue) {
-        localStorage.removeItem(key);
-        return;
-      }
-      localStorage.setItem(key, value);
-    } catch (error) {
-      return;
-    }
-  }
-
-  function closeDisplayMenu(control) {
-    var menu = control.closest('details');
-    if (!menu) {
-      return;
-    }
-
-    menu.removeAttribute('open');
-  }
-
-  function closeSiblingDisplayMenus(activeMenu) {
-    var dock = activeMenu.closest('.page__footer-display-dock');
-    if (!dock) {
-      return;
-    }
-
-    dock.querySelectorAll('.page__footer-display-menu[open]').forEach(function(menu) {
-      if (menu !== activeMenu) {
-        menu.removeAttribute('open');
-      }
-    });
-  }
-
-  function resolvePreset(preset) {
-    return validPresets.indexOf(preset) > -1 ? preset : 'default';
-  }
-
-  function resolveDensity(density) {
-    return validDensities.indexOf(density) > -1 ? density : 'balanced';
-  }
-
-  function applyPreset(preset) {
-    var nextPreset = resolvePreset(preset || getStoredValue('font-preset'));
-    if (nextPreset === 'default') {
-      root.removeAttribute('data-font-preset');
-    } else {
-      root.setAttribute('data-font-preset', nextPreset);
-    }
-
-    fontControls.forEach(function(control) {
-      var isActive = control.getAttribute('data-font-preset') === nextPreset;
-      control.classList.toggle('is-active', isActive);
-      control.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-    });
-  }
-
-  function applyDensity(density) {
-    var nextDensity = resolveDensity(density || getStoredValue('reading-density'));
-    if (nextDensity === 'balanced') {
-      root.removeAttribute('data-reading-density');
-    } else {
-      root.setAttribute('data-reading-density', nextDensity);
-    }
-
-    densityControls.forEach(function(control) {
-      var isActive = control.getAttribute('data-density-preset') === nextDensity;
-      control.classList.toggle('is-active', isActive);
-      control.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-    });
-  }
-
-  applyPreset();
-  applyDensity();
-
-  displayMenus.forEach(function(menu) {
-    var summary = menu.querySelector('summary');
-    if (!summary) {
-      return;
-    }
-
-    summary.addEventListener('click', function() {
-      if (!menu.hasAttribute('open')) {
-        closeSiblingDisplayMenus(menu);
-      }
-    });
+  panel.addEventListener('change', event => {
+    if (event.target.type === 'radio') apply(event.target);
+  });
+  panel.querySelector('[data-reading-reset]').addEventListener('click', () => {
+    options.forEach(option => { if (option.defaultChecked) apply(option); });
+    syncOptions();
   });
 
-  fontControls.forEach(function(control) {
-    control.addEventListener('click', function() {
-      var preset = resolvePreset(control.getAttribute('data-font-preset'));
-      setStoredValue('font-preset', preset, 'default');
-      applyPreset(preset);
-      closeDisplayMenu(control);
-    });
+  function close(restoreFocus) {
+    panel.hidden = true;
+    triggers.forEach(trigger => trigger.setAttribute('aria-expanded', 'false'));
+    if (restoreFocus && opener) opener.focus({preventScroll: true});
+  }
+  triggers.forEach(trigger => trigger.addEventListener('click', () => {
+    if (!panel.hidden && opener === trigger) return close(false);
+    opener = trigger;
+    panel.classList.toggle('from-footer', !!trigger.closest('footer'));
+    panel.hidden = false;
+    triggers.forEach(button => button.setAttribute('aria-expanded', 'true'));
+    panel.querySelector('input:checked').focus({preventScroll: true});
+  }));
+  panel.querySelector('[data-reading-close]').addEventListener('click', () => close(true));
+  function outside(event) {
+    if (!panel.hidden && !panel.contains(event.target) && !event.target.closest('[data-reading-toggle]')) close(false);
+  }
+  document.addEventListener('click', outside, true);
+  document.addEventListener('focusin', outside);
+  document.addEventListener('keydown', event => {
+    if (!panel.hidden && event.key === 'Escape') close(true);
   });
-
-  densityControls.forEach(function(control) {
-    control.addEventListener('click', function() {
-      var density = resolveDensity(control.getAttribute('data-density-preset'));
-      setStoredValue('reading-density', density, 'balanced');
-      applyDensity(density);
-      closeDisplayMenu(control);
-    });
-  });
+  window.addEventListener('pagehide', () => close(false));
+  window.addEventListener('pageshow', syncOptions);
+  syncOptions();
 })();
