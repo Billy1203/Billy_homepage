@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; child-src blob:; worker-src blob: 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Darkroom · Billy</title>
+<link rel="stylesheet" href="../../assets/darkroom/studio.css">
+</head>
+<body>
+<noscript>请下载 HTML 文件并用浏览器打开，允许 JavaScript 运行。</noscript>
+<header>
+  <div class="brand">
+    <a href="../../" id="home" aria-label="Billy’s Homepage"><i data-icon="back"></i></a>
+    <svg viewBox="0 0 40 40" class="mark" aria-hidden="true"><defs><path id="blade" d="M8.1 6.5A18 18 0 0 1 24.9 2.7L14.8 20Z"/></defs>
+    <use href="#blade"/><use href="#blade" transform="rotate(60 20 20)"/><use href="#blade" transform="rotate(120 20 20)"/><use href="#blade" transform="rotate(180 20 20)"/><use href="#blade" transform="rotate(240 20 20)"/><use href="#blade" transform="rotate(300 20 20)"/></svg>
+    <strong>Darkroom</strong>
+  </div>
+  <nav id="tabs" aria-label="Workspace">
+    <button data-page="lens" aria-pressed="true"><i data-icon="tune"></i><span data-en="Lens">镜头</span></button>
+    <button data-page="compress"><i data-icon="shrink"></i><span data-en="Compress">压缩</span></button>
+    <button data-page="compare"><i data-icon="split"></i><span data-en="Compare">回传对比</span></button>
+  </nav>
+  <div class="actions"><button id="lang" class="bare">EN</button>
+    <button id="open"><i data-icon="open"></i><span data-en="Open">打开照片</span></button>
+    <button id="export" class="primary" disabled><i data-icon="save"></i><span data-en="Export">导出</span></button>
+  </div>
+</header>
+<input id="file" type="file" accept="image/*,.dng,.heic,.heif" hidden>
+<input id="depthFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<input id="refFile" type="file" accept="image/*" hidden>
+<input id="returnFile" type="file" accept="image/*" hidden>
+<main>
+  <section class="stage">
+    <div class="metaline"><div><span class="dot"></span><b id="filename">Harbour.jpg</b><span id="sourceInfo" class="mono"></span></div>
+       <button class="bare" id="reset"><i data-icon="reset"></i><span data-en="Reset">重置</span></button>
+    </div>
+    <div id="viewport">
+      <div id="frame" tabindex="0" aria-label="Focus">
+        <canvas id="processed"></canvas>
+        <canvas id="original" hidden></canvas>
+        <canvas id="overlay" hidden></canvas>
+        <canvas id="marks"></canvas>
+        <span id="divider" hidden><span>‹ ›</span></span>
+      </div>
+      <div id="status" role="status" hidden></div>
+      <div id="drop" hidden data-en="Drop to open">松开以打开照片</div>
+      <div id="pairLabels" hidden><span id="leftTag"></span><span id="rightTag"></span></div>
+    </div>
+    <div class="filmbar">
+      <button id="before" class="bare"><i data-icon="original"></i><span data-en="Original">原图</span></button>
+      <div id="tools" class="tools">
+        <button data-tool="focus" aria-pressed="true"><i data-icon="focus"></i><span data-en="Focus">对焦</span></button>
+        <button data-tool="protect"><i data-icon="brush"></i><span data-en="Protect">保护笔</span></button>
+        <button data-tool="erase"><i data-icon="erase"></i><span data-en="Erase">擦除</span></button>
+        <button data-tool="hand"><i data-icon="hand"></i><span data-en="Move">移动</span></button>
+      </div>
+      <div id="compressInfo" class="mono" hidden></div>
+      <div id="pairTools" class="tools" hidden>
+        <button data-view="split"><i data-icon="split"></i><span data-en="Wipe">滑动对比</span></button>
+        <button data-view="diff"><i data-icon="diff"></i><span data-en="Difference ×6">差异 ×6</span></button>
+      </div>
+      <div class="zoom">
+        <button id="minus" class="bare" aria-label="−"><i data-icon="minus"></i></button>
+        <button id="zoom" class="bare mono" data-en="Fit">适应</button>
+        <button id="plus" class="bare" aria-label="+"><i data-icon="plus"></i></button>
+      </div>
+    </div>
+    <div id="brushOptions" hidden><span data-en="Size">笔刷</span><input id="size" type="range" min="1" max="36" value="8" aria-label="Brush size"><output id="sizeVal"></output><button id="undo" class="bare" data-en="Undo">撤销</button><button id="clear" class="bare" data-en="Clear">清空</button></div>
+  </section>
+  <aside>
+    <div id="lensPanel">
+      <section>
+        <div class="row"><h2 data-en="Lens style">镜头风格</h2><button class="switch" id="enabled" role="switch" aria-checked="true" aria-label="Lens"></button></div>
+        <div id="presets" class="moods">
+          <button data-lens="0"><canvas width="208" height="114"></canvas><span data-en="Classic">经典圆斑</span></button>
+          <button data-lens="1" aria-pressed="true"><canvas width="208" height="114"></canvas><span data-en="Swirl">柔和旋焦</span></button>
+          <button data-lens="2"><canvas width="208" height="114"></canvas><span data-en="Petzval">强旋焦</span></button>
+        </div>
+        <div id="lensFields" class="ranges"></div>
+      </section>
+      <section>
+        <div class="row"><h2 data-en="Focus area">焦点区域</h2><button class="bare" id="guide"><i data-icon="guides"></i><span data-en="Guides">辅助线</span></button></div>
+        <div class="modes">
+          <button data-mode="spot"><i data-icon="ellipse"></i><span data-en="Radial">径向</span></button>
+          <button data-mode="horizontal"><i data-icon="horizontal"></i><span data-en="Horizontal">水平</span></button>
+          <button data-mode="vertical"><i data-icon="vertical"></i><span data-en="Vertical">垂直</span></button>
+          <button data-mode="map"><i data-icon="depth"></i><span data-en="Depth">深度图</span></button>
+        </div>
+        <div id="mapEdit" class="row" hidden><button id="pickDepth" class="bare" data-en="Replace map">更换深度图</button><button id="seeDepth" class="bare" data-en="View map">查看深度图</button></div>
+        <div class="ranges" id="focusFields"></div>
+        <div id="reverseRow" class="row" hidden><label><input id="invert" type="checkbox"> <span data-en="Reverse depth">反转远近</span></label></div>
+      </section>
+      <section class="quick"><button class="bare" id="quickPreset"><i data-icon="shrink"></i><span id="quickName"></span><i data-icon="next"></i></button></section>
+    </div>
+    <div id="compressPanel" hidden>
+      <section>
+        <h2 data-en="Export source">导出来源</h2>
+        <div class="segments"><button data-source="original" data-en="Original only">只压原图</button><button data-source="lens" data-en="With lens">保留镜头效果</button></div>
+      </section>
+      <section>
+        <h2 data-en="Output presets">输出预设</h2>
+        <div id="formats"></div>
+        <div class="ranges" id="qualityFields"></div>
+        <div id="numbers">
+          <label><span data-en="Long edge · px">长边 · px</span><input type="number" id="edge" min="1" max="4096" value="2560" inputmode="numeric"></label>
+          <label><span data-en="File cap · KB">体积上限 · KB</span><input type="number" id="kb" value="1800" min="0" max="50000" placeholder="—" inputmode="numeric"></label>
+        </div>
+        <label id="passRow"><input type="checkbox" id="pass" checked><span data-en="Keep compatible JPEGs intact">合适时保留 JPG 原文件</span></label>
+      </section>
+      <section>
+        <div class="row"><h2 data-en="Result">导出预览</h2><span id="saved" class="tag"></span></div>
+        <div id="resultInfo" class="readout"></div>
+        <div id="resultNote" class="small"></div>
+        <button class="wide primary" id="downloadNow" disabled><i data-icon="save"></i><span data-en="Save JPEG">保存 JPG</span></button>
+      </section>
+    </div>
+    <div id="comparePanel" hidden>
+      <section>
+        <h2 data-en="Compare files">回传对比</h2>
+        <div class="pair">
+          <button id="chooseRef"><span class="letter">A</span><span><b data-en="Before posting">发布前的文件</b><small id="refInfo"></small></span><i data-icon="open"></i></button>
+          <button id="chooseReturn"><span class="letter">B</span><span><b data-en="Saved from the app">从平台保存的图片</b><small id="retInfo"></small></span><i data-icon="open"></i></button>
+        </div>
+        <button id="last" class="bare" hidden data-en="Use last export as A">用上一次导出作 A</button>
+      </section>
+      <section id="metrics" hidden aria-live="polite"></section>
+    </div>
+  </aside>
+</main>
+<div role="alert" id="toast" hidden></div>
+<dialog id="dialog">
+  <div class="row"><h2 data-en="Export JPEG">导出 JPG</h2><button class="bare" id="close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <img id="outputImage" alt="">
+  <div class="row" id="dialogData"></div><div class="small" id="dialogNote"></div>
+  <div class="row saveActions"><button id="setFormat" class="bare" data-en="Settings">调整设置</button><button id="share" hidden data-en="Share">分享</button><a class="primary button" id="download" download="Darkroom.jpg"><i data-icon="save"></i><span data-en="Save JPEG">保存 JPG</span></a></div>
+</dialog>
+<script id="optics" src="../../assets/darkroom/optics.js"></script>
+<script src="../../assets/darkroom/export.js"></script>
+<script src="../../assets/darkroom/dng.js"></script>
+<script src="../../assets/darkroom/main.js"></script>
+</body>
+</html>
