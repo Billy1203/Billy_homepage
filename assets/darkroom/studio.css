@@ -142,12 +142,26 @@ dialog::backdrop{background:#060709ba;backdrop-filter:blur(5px)}
   background:repeating-conic-gradient(#393b3f 0 25%,#333539 0 50%) 50% / 22px 22px;
   box-shadow:none
 }
-.models{display:grid;gap:8px;margin-top:15px}
-.models button{height:auto;display:grid;grid-template-columns:1fr auto;justify-items:start;gap:3px;padding:12px;text-align:left;background:#242528;border-color:#393b40}
-.models b{grid-area:1/2/3/3;font-size:11px;font-weight:500;color:var(--active)}
+.models{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-top:9px}
+.models button{grid-column:span 3;display:flex;flex-direction:column;height:52px;gap:4px;padding:4px;background:#242528;border-color:#393b40}
+.models button:is([data-model^=base],[data-model=plus16],[data-model=air],[data-model^=e]){grid-column:span 2}
+.models button span{font-weight:600}
 .models small{font:11px var(--mono);color:#adafb6}
 .models button[aria-pressed=true]{background:#36281f;border-color:#ab704c;color:#ffb186}
 .models button[aria-pressed=true] small{color:#dac4b6}
+#families{margin-top:10px}
+#families button{padding:0 4px}
+#autoModel{border:1px solid #424448;padding:0 9px;gap:6px}
+#autoModel[aria-pressed=true]{border-color:transparent;background:#382921}
+#autoModel[aria-pressed=true]:before{content:"";width:5px;height:5px;background:currentColor;border-radius:100%}
+#cropFields{margin-top:0}
+#positionRow{padding-top:16px}
+#modelHint{white-space:pre-wrap;overflow-wrap:anywhere}
+#deviceScale{margin-top:5px}
+#colors{flex:none;gap:1px}
+#colors button{width:31px;padding:4px}
+#devicePanel .row{flex-wrap:wrap}
+#colorName{font-size:13px;letter-spacing:0}
 .swatches{display:flex;gap:2px}
 .swatches button{border:0;background:none;padding:6px;width:34px;height:36px}
 .swatches button:after{content:"";width:22px;height:22px;background:linear-gradient(140deg,#ffffff42,transparent 50%,#0002),var(--metal);border-radius:50%;border:1px solid #ffffff33;box-sizing:border-box}
@@ -172,9 +186,6 @@ summary{font-size:12px;color:#b9bbc1;cursor:pointer;padding:4px 0}
 @media(max-width:800px){
   #tabs{gap:0}#tabs button{padding:0 4px}
   #editInfo{font-size:10px}
-  .models{grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-  .models button{grid-template-columns:1fr;gap:5px;padding:10px 11px}
-  .models b{grid-area:auto;min-height:1.2em}
   #toneChart{max-width:410px;margin-left:auto;margin-right:auto}
   .swatches{gap:6px}
   .optional{margin-top:13px}
@@ -185,7 +196,7 @@ summary{font-size:12px;color:#b9bbc1;cursor:pointer;padding:4px 0}
 }
 @media(max-width:360px){
   #tabs button{font-size:11px;padding:0 1px}
-  .models button{font-size:12px;padding:9px}
+  .models button{font-size:12px}
   #editInfo{font-size:9px}
 }
 @media(max-width:390px){
@@ -197,3 +208,15 @@ summary{font-size:12px;color:#b9bbc1;cursor:pointer;padding:4px 0}
   header{padding:0 8px}.brand{gap:5px}.brand .mark{width:23px}
   .actions{gap:4px}#export i{display:none}
 }
+
+/* Comparison modes share a movable divider and keyboard-adjustable range. */
+#wipeBar{display:flex;align-items:center;gap:12px;width:clamp(164px,24vw,300px);color:var(--quiet);font:12px var(--mono)}
+#wipeBar input{min-width:0}
+#comparePanel .segments button,#comparePanel #pairTools button{padding:0 6px;flex:1}
+#comparePanel #pairTools{margin-top:14px}
+#editPair .pair>div{display:flex;align-items:center;gap:11px;padding:10px 0}
+#editPair .pair>div+div{border-top:1px solid var(--edge);padding-top:17px}
+#editPair .pair>div>span:last-child{min-width:0}
+#editPair small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#backEdit{margin-top:7px}
+@media(max-width:400px){#wipeBar{width:145px;gap:7px}}

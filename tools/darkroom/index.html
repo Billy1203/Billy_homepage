@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; child-src blob:; worker-src blob: 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Darkroom · Billy</title>
-<link rel="stylesheet" href="../../assets/darkroom/studio.css?v=classic1">
+<link rel="stylesheet" href="../../assets/darkroom/studio.css?v=frames2">
 </head>
 <body>
 <noscript>请下载 HTML 文件并用浏览器打开，允许 JavaScript 运行。</noscript>
@@ -18,11 +18,11 @@
     <strong>Darkroom</strong>
   </div>
   <nav id="tabs" aria-label="Workspace">
-    <button data-page="lens" aria-pressed="true"><i data-icon="tune"></i><span data-en="Lens">镜头</span></button>
+    <button data-page="lens" aria-pressed="true"><i data-icon="tune"></i><span data-en="Swirl">旋焦</span></button>
     <button data-page="look"><i data-icon="look"></i><span data-en="Filter">滤镜</span></button>
     <button data-page="device"><i data-icon="device"></i><span data-en="Frame">截图加壳</span></button>
     <button data-page="compress"><i data-icon="shrink"></i><span data-en="Compress">压缩</span></button>
-    <button data-page="compare"><i data-icon="split"></i><span data-en="Compare">回传对比</span></button>
+    <button data-page="compare"><i data-icon="split"></i><span data-en="Compare">对比</span></button>
   </nav>
   <div class="actions"><button id="lang" class="bare">EN</button>
     <button id="open"><i data-icon="open"></i><span data-en="Open">打开照片</span></button>
@@ -60,10 +60,7 @@
       </div>
       <div id="editInfo" class="mono" hidden></div>
       <div id="compressInfo" class="mono" hidden></div>
-      <div id="pairTools" class="tools" hidden>
-        <button data-view="split"><i data-icon="split"></i><span data-en="Wipe">滑动对比</span></button>
-        <button data-view="diff"><i data-icon="diff"></i><span data-en="Difference ×6">差异 ×6</span></button>
-      </div>
+      <div id="wipeBar" hidden><span>A</span><input id="wipe" type="range" min="0" max="100" value="50" aria-label="Comparison divider"><span>B</span></div>
       <div class="zoom">
         <button id="minus" class="bare" aria-label="−"><i data-icon="minus"></i></button>
         <button id="zoom" class="bare mono" data-en="Fit">适应</button>
@@ -75,7 +72,7 @@
   <aside>
     <div id="lensPanel">
       <section>
-        <div class="row"><h2 data-en="Lens style">镜头风格</h2><button class="switch" id="enabled" role="switch" aria-checked="true" aria-label="Lens"></button></div>
+        <div class="row"><h2 data-en="Swirl style">旋焦风格</h2><button class="switch" id="enabled" role="switch" aria-checked="true" aria-label="Swirl"></button></div>
         <div id="presets" class="moods">
           <button data-lens="0"><canvas width="208" height="114"></canvas><span data-en="Classic">经典圆斑</span></button>
           <button data-lens="1" aria-pressed="true"><canvas width="208" height="114"></canvas><span data-en="Swirl">柔和旋焦</span></button>
@@ -102,7 +99,7 @@
         <div class="row"><h2 class="lookTitle">Billy Classic</h2><span class="tag">sRGB</span></div>
         <div class="small" data-en="Warm midtones · soft color · deep shadows">暖中调 · 柔和色彩 · 深阴影</div>
         <div id="lookFields" class="ranges"></div>
-        <div class="row optional"><label for="withLens" data-en="Include lens settings">叠加镜头效果</label><button id="withLens" class="switch" role="switch" aria-checked="false" aria-label="Include lens settings"></button></div>
+        <div class="row optional"><label for="withLens" data-en="Include swirl">叠加旋焦效果</label><button id="withLens" class="switch" role="switch" aria-checked="false" aria-label="Include swirl"></button></div>
       </section>
       <section>
         <div class="row"><h2 data-en="Tone response">色调曲线</h2><span class="curveKey mono"><b>R</b> <b>G</b> <b>B</b></span></div>
@@ -123,42 +120,43 @@
     </div>
     <div id="devicePanel" hidden>
       <section>
-        <div class="row"><h2 data-en="Device">机型</h2><span class="mono tag" id="deviceScale"></span></div>
-        <div class="models">
-          <button data-model="pro"><span>iPhone 16 Pro</span><small>1206 × 2622</small><b id="proTip"></b></button>
-          <button data-model="max"><span>iPhone 16 Pro Max</span><small>1320 × 2868</small><b id="maxTip"></b></button>
+        <div class="row"><h2 data-en="Device">机型</h2><button id="autoModel" class="bare" aria-pressed="true"></button></div>
+        <div class="segments" id="families">
+          <button data-family="16">16</button>
+          <button data-family="17">17 / Air</button>
+          <button data-family="18">18</button>
+          <button data-family="duo">Duo</button>
         </div>
+        <div class="models" id="modelGrid"></div>
+        <div class="small" id="modelHint" hidden></div>
         <div class="segments" id="fitOptions">
-          <button data-fit="contain" data-en="Fit inside">完整显示</button>
           <button data-fit="cover" data-en="Crop to fill">裁切铺满</button>
+          <button data-fit="contain" data-en="Fit inside">完整显示</button>
         </div>
         <div class="segments" id="sideOptions">
           <button data-side="left" data-en="Top on left">机顶朝左</button>
           <button data-side="right" data-en="Top on right">机顶朝右</button>
         </div>
+        <div id="cropFields" class="ranges"></div>
       </section>
       <section>
         <div class="row">
           <h2 id="colorName"></h2>
-          <div class="swatches">
-            <button data-color="natural" style="--metal:#b9b1a5"></button>
-            <button data-color="black" style="--metal:#414144"></button>
-            <button data-color="white" style="--metal:#ecebe8"></button>
-            <button data-color="desert" style="--metal:#dbaf91"></button>
-          </div>
+          <div class="swatches" id="colors"></div>
         </div>
-        <div class="row optional"><label for="island" data-en="Dynamic Island">灵动岛</label><button class="switch" id="island" role="switch" aria-label="Dynamic Island" aria-checked="true"></button></div>
+        <div class="row optional"><label id="cutoutLabel" for="island"></label><button class="switch" id="island" role="switch" aria-label="Dynamic Island" aria-checked="true"></button></div>
         <div id="deviceFields" class="ranges"></div>
       </section>
       <section>
         <div class="row"><h2 data-en="Transparent PNG">透明 PNG</h2><span class="mono tag" id="deviceSize"></span></div>
+        <div class="small mono" id="deviceScale"></div>
         <button id="openShot" class="wide"><i data-icon="open"></i><span data-en="Open screenshot">打开截图</span></button>
       </section>
     </div>
     <div id="compressPanel" hidden>
       <section>
         <h2 data-en="Export source">导出来源</h2>
-        <div class="segments"><button data-source="original" data-en="Original">原图</button><button data-source="lens" data-en="Lens">镜头</button><button id="filterSource" data-source="look" data-en="Filter">滤镜</button></div>
+        <div class="segments"><button data-source="original" data-en="Original">原图</button><button data-source="lens" data-en="Swirl">旋焦</button><button id="filterSource" data-source="look" data-en="Filter">滤镜</button></div>
       </section>
       <section>
         <h2 data-en="Output presets">输出预设</h2>
@@ -179,12 +177,29 @@
     </div>
     <div id="comparePanel" hidden>
       <section>
-        <h2 data-en="Compare files">回传对比</h2>
-        <div class="pair">
-          <button id="chooseRef"><span class="letter">A</span><span><b data-en="Before posting">发布前的文件</b><small id="refInfo"></small></span><i data-icon="open"></i></button>
-          <button id="chooseReturn"><span class="letter">B</span><span><b data-en="Saved from the app">从平台保存的图片</b><small id="retInfo"></small></span><i data-icon="open"></i></button>
+        <h2 data-en="Compare">对比</h2>
+        <div class="segments">
+          <button data-compare="edit" data-en="Before / after">原图与当前</button>
+          <button data-compare="moments" data-en="WeChat Moments">朋友圈回传</button>
         </div>
-        <button id="last" class="bare" hidden data-en="Use last export as A">用上一次导出作 A</button>
+        <div id="editPair">
+          <div class="pair">
+            <div><span class="letter">A</span><span><b data-en="Original">原图</b><small id="editSource"></small></span></div>
+            <div><span class="letter">B</span><span><b data-en="Current edit">当前效果</b><small id="editName"></small></span></div>
+          </div>
+          <button class="wide" id="backEdit"><i data-icon="back"></i><span data-en="Back to editing">返回调整</span></button>
+        </div>
+        <div id="momentsPair" hidden>
+          <div class="pair">
+            <button id="chooseRef"><span class="letter">A</span><span><b data-en="Before posting">发布前的文件</b><small id="refInfo"></small></span><i data-icon="open"></i></button>
+            <button id="chooseReturn"><span class="letter">B</span><span><b data-en="Saved from Moments">从朋友圈保存的图片</b><small id="retInfo"></small></span><i data-icon="open"></i></button>
+          </div>
+          <button id="last" class="bare" hidden data-en="Use last export as A">用上一次导出作 A</button>
+          <div id="pairTools" class="tools" hidden>
+            <button data-view="split"><i data-icon="split"></i><span data-en="Wipe">滑动对比</span></button>
+            <button data-view="diff"><i data-icon="diff"></i><span data-en="Difference ×6">差异 ×6</span></button>
+          </div>
+        </div>
       </section>
       <section id="metrics" hidden aria-live="polite"></section>
     </div>
@@ -201,7 +216,7 @@
 <script src="../../assets/darkroom/export.js"></script>
 <script src="../../assets/darkroom/dng.js"></script>
 <script id="classic" src="../../assets/darkroom/classic.js?v=classic1"></script>
-<script src="../../assets/darkroom/device.js?v=classic1"></script>
-<script src="../../assets/darkroom/main.js?v=classic1"></script>
+<script src="../../assets/darkroom/device.js?v=frames2"></script>
+<script src="../../assets/darkroom/main.js?v=frames2"></script>
 </body>
 </html>
