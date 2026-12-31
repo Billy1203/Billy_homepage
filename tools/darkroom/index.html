@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; child-src blob:; worker-src blob: 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Darkroom · Billy</title>
-<link rel="stylesheet" href="../../assets/darkroom/studio.css">
+<link rel="stylesheet" href="../../assets/darkroom/studio.css?v=classic1">
 </head>
 <body>
 <noscript>请下载 HTML 文件并用浏览器打开，允许 JavaScript 运行。</noscript>
@@ -19,6 +19,8 @@
   </div>
   <nav id="tabs" aria-label="Workspace">
     <button data-page="lens" aria-pressed="true"><i data-icon="tune"></i><span data-en="Lens">镜头</span></button>
+    <button data-page="look"><i data-icon="look"></i><span data-en="Filter">滤镜</span></button>
+    <button data-page="device"><i data-icon="device"></i><span data-en="Frame">截图加壳</span></button>
     <button data-page="compress"><i data-icon="shrink"></i><span data-en="Compress">压缩</span></button>
     <button data-page="compare"><i data-icon="split"></i><span data-en="Compare">回传对比</span></button>
   </nav>
@@ -56,6 +58,7 @@
         <button data-tool="erase"><i data-icon="erase"></i><span data-en="Erase">擦除</span></button>
         <button data-tool="hand"><i data-icon="hand"></i><span data-en="Move">移动</span></button>
       </div>
+      <div id="editInfo" class="mono" hidden></div>
       <div id="compressInfo" class="mono" hidden></div>
       <div id="pairTools" class="tools" hidden>
         <button data-view="split"><i data-icon="split"></i><span data-en="Wipe">滑动对比</span></button>
@@ -94,10 +97,68 @@
       </section>
       <section class="quick"><button class="bare" id="quickPreset"><i data-icon="shrink"></i><span id="quickName"></span><i data-icon="next"></i></button></section>
     </div>
+    <div id="lookPanel" hidden>
+      <section>
+        <div class="row"><h2 class="lookTitle">Billy Classic</h2><span class="tag">sRGB</span></div>
+        <div class="small" data-en="Warm midtones · soft color · deep shadows">暖中调 · 柔和色彩 · 深阴影</div>
+        <div id="lookFields" class="ranges"></div>
+        <div class="row optional"><label for="withLens" data-en="Include lens settings">叠加镜头效果</label><button id="withLens" class="switch" role="switch" aria-checked="false" aria-label="Include lens settings"></button></div>
+      </section>
+      <section>
+        <div class="row"><h2 data-en="Tone response">色调曲线</h2><span class="curveKey mono"><b>R</b> <b>G</b> <b>B</b></span></div>
+        <canvas id="toneChart" width="660" height="270" aria-label="RGB response to neutral input"></canvas>
+        <details>
+          <summary data-en="Profile & LUT">原版参数与 LUT</summary>
+          <div class="small" data-en="Base curve before tint · 100% · 0 EV">加暖前的明度曲线 · 100% · 0 EV</div>
+          <div class="mono" id="anchors"></div>
+          <div class="small" data-en="OKLab chroma · reds & oranges 96–100%, green 80%, cyan & blue 79–82%. Midtone tint up to +0.004 a, +0.013 b.">OKLab 色度 · 红橙 96–100%，绿 80%，青蓝 79–82%。中调加暖最高 Δa +0.004、Δb +0.013。</div>
+          <button class="bare" id="cube"><i data-icon="save"></i><span data-en="Base LUT · 33³ .cube">下载原版 LUT · 33³ .cube</span></button>
+        </details>
+      </section>
+      <section>
+        <div class="row"><h2 data-en="Export">导出</h2><span class="mono tag" id="lookSize"></span></div>
+        <div class="segments"><button data-mime="jpg">JPG · Q96</button><button data-mime="png" data-en="PNG · Lossless">PNG · 无损</button></div>
+        <button class="bare" id="lookCompress"><i data-icon="shrink"></i><span data-en="Adjust size & compression">调整尺寸与压缩</span><i data-icon="next"></i></button>
+      </section>
+    </div>
+    <div id="devicePanel" hidden>
+      <section>
+        <div class="row"><h2 data-en="Device">机型</h2><span class="mono tag" id="deviceScale"></span></div>
+        <div class="models">
+          <button data-model="pro"><span>iPhone 16 Pro</span><small>1206 × 2622</small><b id="proTip"></b></button>
+          <button data-model="max"><span>iPhone 16 Pro Max</span><small>1320 × 2868</small><b id="maxTip"></b></button>
+        </div>
+        <div class="segments" id="fitOptions">
+          <button data-fit="contain" data-en="Fit inside">完整显示</button>
+          <button data-fit="cover" data-en="Crop to fill">裁切铺满</button>
+        </div>
+        <div class="segments" id="sideOptions">
+          <button data-side="left" data-en="Top on left">机顶朝左</button>
+          <button data-side="right" data-en="Top on right">机顶朝右</button>
+        </div>
+      </section>
+      <section>
+        <div class="row">
+          <h2 id="colorName"></h2>
+          <div class="swatches">
+            <button data-color="natural" style="--metal:#b9b1a5"></button>
+            <button data-color="black" style="--metal:#414144"></button>
+            <button data-color="white" style="--metal:#ecebe8"></button>
+            <button data-color="desert" style="--metal:#dbaf91"></button>
+          </div>
+        </div>
+        <div class="row optional"><label for="island" data-en="Dynamic Island">灵动岛</label><button class="switch" id="island" role="switch" aria-label="Dynamic Island" aria-checked="true"></button></div>
+        <div id="deviceFields" class="ranges"></div>
+      </section>
+      <section>
+        <div class="row"><h2 data-en="Transparent PNG">透明 PNG</h2><span class="mono tag" id="deviceSize"></span></div>
+        <button id="openShot" class="wide"><i data-icon="open"></i><span data-en="Open screenshot">打开截图</span></button>
+      </section>
+    </div>
     <div id="compressPanel" hidden>
       <section>
         <h2 data-en="Export source">导出来源</h2>
-        <div class="segments"><button data-source="original" data-en="Original only">只压原图</button><button data-source="lens" data-en="With lens">保留镜头效果</button></div>
+        <div class="segments"><button data-source="original" data-en="Original">原图</button><button data-source="lens" data-en="Lens">镜头</button><button id="filterSource" data-source="look" data-en="Filter">滤镜</button></div>
       </section>
       <section>
         <h2 data-en="Output presets">输出预设</h2>
@@ -131,14 +192,16 @@
 </main>
 <div role="alert" id="toast" hidden></div>
 <dialog id="dialog">
-  <div class="row"><h2 data-en="Export JPEG">导出 JPG</h2><button class="bare" id="close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <div class="row"><h2 id="dialogTitle">导出 JPG</h2><button class="bare" id="close" aria-label="Close"><i data-icon="close"></i></button></div>
   <img id="outputImage" alt="">
   <div class="row" id="dialogData"></div><div class="small" id="dialogNote"></div>
-  <div class="row saveActions"><button id="setFormat" class="bare" data-en="Settings">调整设置</button><button id="share" hidden data-en="Share">分享</button><a class="primary button" id="download" download="Darkroom.jpg"><i data-icon="save"></i><span data-en="Save JPEG">保存 JPG</span></a></div>
+  <div class="row saveActions"><button id="setFormat" class="bare" data-en="Settings">调整设置</button><button id="share" hidden data-en="Share">分享</button><a class="primary button" id="download" download="Darkroom.jpg"><i data-icon="save"></i><span id="saveLabel">保存 JPG</span></a></div>
 </dialog>
 <script id="optics" src="../../assets/darkroom/optics.js"></script>
 <script src="../../assets/darkroom/export.js"></script>
 <script src="../../assets/darkroom/dng.js"></script>
-<script src="../../assets/darkroom/main.js"></script>
+<script id="classic" src="../../assets/darkroom/classic.js?v=classic1"></script>
+<script src="../../assets/darkroom/device.js?v=classic1"></script>
+<script src="../../assets/darkroom/main.js?v=classic1"></script>
 </body>
 </html>
