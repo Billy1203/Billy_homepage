@@ -60,6 +60,14 @@ layout: default
         {% endfor %}
       </div>
     </details>
+    {% assign darkroom = site.data.navigation.main | where: "url", "/tools/darkroom/" | first %}
+    <a class="studio-control studio-darkroom" href="{{ darkroom.url | relative_url }}">
+      <svg width="21" height="21" viewBox="0 0 40 40" aria-hidden="true" fill="#ff9855" stroke="#172b40" stroke-width="1.6" stroke-linejoin="round">
+        <defs><path id="studio-blade" d="M8.1 6.5A18 18 0 0 1 24.9 2.7L14.8 20Z"/></defs>
+        {% for blade in (0..5) %}<use href="#studio-blade" transform="rotate({{ blade | times: 60 }} 20 20)"/>{% endfor %}
+      </svg>
+      {% include i18n-text.html en=darkroom.title zh=darkroom.title_zh %}
+    </a>
     <button class="studio-control studio-music" type="button" data-desk-music>
       <span class="radio-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
       {% include i18n-text.html en=desk.labels.music.en zh=desk.labels.music.zh %}
@@ -67,22 +75,6 @@ layout: default
     <noscript><a class="studio-control" href="{{ '/music/' | relative_url }}">{% include i18n-text.html en=desk.labels.music.en zh=desk.labels.music.zh %}</a></noscript>
   </div>
 </main>
-<dialog id="studio-camera-menu" class="studio-camera-menu" aria-labelledby="camera-title">
-  <div class="camera-choices">
-    <div class="camera-heading">
-      <strong id="camera-title">{% include i18n-text.html en="Camera" zh="相机" %}</strong>
-      <button type="button" aria-label="Close" data-i18n-aria-label-en="Close" data-i18n-aria-label-zh="关闭">×</button>
-    </div>
-    <a href="{{ site.data.desk.routes.footprint | relative_url }}" data-camera-footprints autofocus>
-      {% include desk-icon.html name='footprint' %}
-      {% include i18n-text.html en=desk.labels.footprint.en zh=desk.labels.footprint.zh %}
-    </a>
-    <a href="{{ '/tools/darkroom/' | relative_url }}" data-camera-darkroom>
-      {% include project-icon.html icon="darkroom" %}
-      {% include i18n-text.html en="Darkroom" zh="暗房" %}
-    </a>
-  </div>
-</dialog>
 {% include studio-effects.html %}
 {% include desk-player.html %}
 <script id="desk-cat-lines" type="application/json">{{ desk.cat_says | jsonify }}</script>
