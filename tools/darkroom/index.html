@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; child-src blob:; worker-src blob: 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Darkroom · Billy</title>
-<link rel="stylesheet" href="../../assets/darkroom/studio.css?v=frames2">
+<link rel="stylesheet" href="../../assets/darkroom/studio.css?v=grain1">
 </head>
 <body>
 <noscript>请下载 HTML 文件并用浏览器打开，允许 JavaScript 运行。</noscript>
@@ -96,12 +96,22 @@
     </div>
     <div id="lookPanel" hidden>
       <section>
-        <div class="row"><h2 class="lookTitle">Billy Classic</h2><span class="tag">sRGB</span></div>
-        <div class="small" data-en="Warm midtones · soft color · deep shadows">暖中调 · 柔和色彩 · 深阴影</div>
-        <div id="lookFields" class="ranges"></div>
+        <div class="row"><h2 class="lookTitle"><label for="classicEnabled">Billy Classic</label></h2><button id="classicEnabled" class="switch" role="switch" aria-checked="true" aria-label="Billy Classic"></button></div>
+        <div id="classicControls">
+          <div class="small" data-en="Warm midtones · soft color · deep shadows">暖中调 · 柔和色彩 · 深阴影</div>
+          <div id="lookFields" class="ranges"></div>
+        </div>
         <div class="row optional"><label for="withLens" data-en="Include swirl">叠加旋焦效果</label><button id="withLens" class="switch" role="switch" aria-checked="false" aria-label="Include swirl"></button></div>
       </section>
       <section>
+        <div class="row"><h2><label id="grainLabel" for="grainEnabled" data-en="Film grain">胶片颗粒</label></h2><button id="grainEnabled" class="switch" role="switch" aria-checked="false" aria-labelledby="grainLabel"></button></div>
+        <div class="moods" id="grainPresets" role="group" aria-labelledby="grainLabel">
+          <button data-grain="1" aria-pressed="false"><canvas width="120" height="48" aria-hidden="true"></canvas><span data-en="Fine">细腻</span></button>
+          <button data-grain="2" aria-pressed="false"><canvas width="120" height="48" aria-hidden="true"></canvas><span data-en="Medium">适中</span></button>
+          <button data-grain="3" aria-pressed="false"><canvas width="120" height="48" aria-hidden="true"></canvas><span data-en="Coarse">粗犷</span></button>
+        </div>
+      </section>
+      <section id="curvePanel">
         <div class="row"><h2 data-en="Tone response">色调曲线</h2><span class="curveKey mono"><b>R</b> <b>G</b> <b>B</b></span></div>
         <canvas id="toneChart" width="660" height="270" aria-label="RGB response to neutral input"></canvas>
         <details>
@@ -216,7 +226,8 @@
 <script src="../../assets/darkroom/export.js"></script>
 <script src="../../assets/darkroom/dng.js"></script>
 <script id="classic" src="../../assets/darkroom/classic.js?v=classic1"></script>
+<script id="grain" src="../../assets/darkroom/grain.js?v=grain1"></script>
 <script src="../../assets/darkroom/device.js?v=frames2"></script>
-<script src="../../assets/darkroom/main.js?v=frames2"></script>
+<script src="../../assets/darkroom/main.js?v=grain1"></script>
 </body>
 </html>
