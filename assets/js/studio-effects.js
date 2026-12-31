@@ -71,11 +71,14 @@
     }, duration);
   }
 
-  desk.addEventListener('click', event => {
-    const link = event.target.closest('.studio-link');
-    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
-        event.shiftKey || event.altKey || link.target || link.hasAttribute('download') ||
-        link.origin !== location.origin || reduce.matches || !desk.animate) return;
+  function primaryClick(event, link) {
+    return link && !event.defaultPrevented && event.button === 0 && !event.ctrlKey && !event.metaKey &&
+      !event.shiftKey && !event.altKey && !link.target && !link.hasAttribute('download') &&
+      link.origin === location.origin;
+  }
+
+  function follow(event, link) {
+    if (reduce.matches || !desk.animate) return;
     event.preventDefault();
     if (pending) return;
     try {
@@ -84,8 +87,48 @@
       reset();
       location.assign(link.href);
     }
+  }
+
+  // Preserve the direct Footprints link for new tabs and older browsers.
+  const camera = desk.querySelector('.studio-link--footprint');
+  const menu = document.getElementById('studio-camera-menu');
+  const canChoose = camera && typeof menu?.showModal === 'function';
+  if (canChoose) {
+    camera.setAttribute('aria-haspopup', 'dialog');
+    camera.setAttribute('aria-controls', menu.id);
+    const title = menu.querySelector('#camera-title .i18n-switch');
+    camera.querySelector('.studio-tag .i18n-switch').replaceWith(title.cloneNode(true));
+    menu.addEventListener('keydown', event => {
+      // Let Escape close just the dialog, leaving other desk controls alone.
+      if (event.key === 'Escape') event.stopPropagation();
+    });
+    menu.addEventListener('click', event => {
+      if (event.target === menu || event.target.closest('button')) {
+        menu.close();
+        return;
+      }
+      const choice = event.target.closest('a');
+      if (!primaryClick(event, choice)) return;
+      menu.close();
+      if (choice.hasAttribute('data-camera-footprints')) follow(event, camera);
+    });
+  }
+  desk.addEventListener('click', event => {
+    const link = event.target.closest('.studio-link');
+    if (!primaryClick(event, link)) return;
+    if (canChoose && link === camera) {
+      event.preventDefault();
+      if (pending) return;
+      camera.focus({preventScroll: true});
+      menu.showModal();
+    } else {
+      follow(event, link);
+    }
   });
-  window.addEventListener('pagehide', reset);
+  window.addEventListener('pagehide', () => {
+    if (menu?.open) menu.close();
+    reset();
+  });
 
   const cup = document.querySelector('.desk-coffee');
   const splashes = document.querySelector('.coffee-splashes');

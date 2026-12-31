@@ -81,6 +81,10 @@ def check(root, baseline=None):
         assert (root / "images/cities" / mask).is_file(), f"Missing window mask: {mask}"
     for key, url in {"about": "/about/", "cv": "/cv/", "footprint": "/plogs/", "publications": "/publications/", "projects": "/projects/"}.items():
         assert f'class="studio-link studio-link--{key}" href="{url}"' in home, f"Missing direct desk link: {url}"
+    assert (root / "tools/darkroom/index.html").is_file(), "Darkroom tool missing"
+    assert 'id="studio-camera-menu"' in home, "Missing camera menu"
+    for source in (home, (root / "projects/index.html").read_text()):
+        assert "/tools/darkroom/" in Page(source).links, "Missing Darkroom link"
     assert all(line["en"] and line["zh"] for line in embedded_json("desk-cat-lines"))
     music = embedded_json("desk-music-data")
     assert music["tracks"], "At least one track is required"

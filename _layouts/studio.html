@@ -67,6 +67,22 @@ layout: default
     <noscript><a class="studio-control" href="{{ '/music/' | relative_url }}">{% include i18n-text.html en=desk.labels.music.en zh=desk.labels.music.zh %}</a></noscript>
   </div>
 </main>
+<dialog id="studio-camera-menu" class="studio-camera-menu" aria-labelledby="camera-title">
+  <div class="camera-choices">
+    <div class="camera-heading">
+      <strong id="camera-title">{% include i18n-text.html en="Camera" zh="相机" %}</strong>
+      <button type="button" aria-label="Close" data-i18n-aria-label-en="Close" data-i18n-aria-label-zh="关闭">×</button>
+    </div>
+    <a href="{{ site.data.desk.routes.footprint | relative_url }}" data-camera-footprints autofocus>
+      {% include desk-icon.html name='footprint' %}
+      {% include i18n-text.html en=desk.labels.footprint.en zh=desk.labels.footprint.zh %}
+    </a>
+    <a href="{{ '/tools/darkroom/' | relative_url }}" data-camera-darkroom>
+      {% include project-icon.html icon="darkroom" %}
+      {% include i18n-text.html en="Darkroom" zh="暗房" %}
+    </a>
+  </div>
+</dialog>
 {% include studio-effects.html %}
 {% include desk-player.html %}
 <script id="desk-cat-lines" type="application/json">{{ desk.cat_says | jsonify }}</script>
