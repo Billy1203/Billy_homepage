@@ -82,7 +82,10 @@ def check(root, baseline=None):
     for key, url in {"about": "/about/", "cv": "/cv/", "footprint": "/plogs/", "publications": "/publications/", "projects": "/projects/"}.items():
         assert f'class="studio-link studio-link--{key}" href="{url}"' in home, f"Missing direct desk link: {url}"
     assert (root / "tools/darkroom/index.html").is_file(), "Darkroom tool missing"
-    assert 'id="studio-camera-menu"' in home, "Missing camera menu"
+    assert 'id="studio-camera-menu"' not in home, "Camera must open Footprints directly"
+    assert 'class="studio-control studio-darkroom" href="/tools/darkroom/"' in home, "Missing mobile shortcut"
+    nav = re.search(r'<ul class="site-links">(.*?)</ul>', home, re.S)
+    assert nav and "/tools/darkroom/" in Page(nav.group(1)).links, "Missing independent Darkroom navigation"
     for source in (home, (root / "projects/index.html").read_text()):
         assert "/tools/darkroom/" in Page(source).links, "Missing Darkroom link"
     assert all(line["en"] and line["zh"] for line in embedded_json("desk-cat-lines"))

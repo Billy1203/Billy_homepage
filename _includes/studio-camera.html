@@ -1,61 +1,85 @@
-<svg class="studio-camera" viewBox="0 0 480 320" aria-hidden="true" focusable="false">
+<svg class="studio-camera" viewBox="0 0 480 320" aria-hidden="true" focusable="false" stroke-linejoin="round">
   <defs>
-    <linearGradient id="camera-aluminium">
-      <stop stop-color="#8e8986"/><stop offset=".04" stop-color="#f3e7d9"/><stop offset=".24" stop-color="#beb9b7"/>
-      <stop offset=".6" stop-color="#f9f1df"/><stop offset=".94" stop-color="#cec9c0"/><stop offset="1" stop-color="#817d83"/>
+    <linearGradient id="camera-metal" x2=".18" y2="1">
+      <stop stop-color="#555364"/><stop offset=".12" stop-color="#343442"/>
+      <stop offset=".68" stop-color="#21222e"/><stop offset="1" stop-color="#13141e"/>
     </linearGradient>
-    <radialGradient id="camera-glass" cx=".37" cy=".23" r=".78">
-      <stop stop-color="#829598"/><stop offset=".33" stop-color="#304559"/><stop offset=".8" stop-color="#111827"/><stop offset="1" stop-color="#785d47"/>
+    <linearGradient id="camera-rim" x2=".8" y2="1">
+      <stop stop-color="#f9e1be"/><stop offset=".32" stop-color="#767585"/>
+      <stop offset=".68" stop-color="#222332"/><stop offset="1" stop-color="#a6a1af"/>
+    </linearGradient>
+    <radialGradient id="camera-glass" cx=".4" cy=".33" r=".68">
+      <stop stop-color="#23618d"/><stop offset=".34" stop-color="#0b1931"/><stop offset=".68" stop-color="#181933"/>
+      <stop offset=".84" stop-color="#365080"/><stop offset=".92" stop-color="#553e69"/><stop offset="1" stop-color="#121125"/>
     </radialGradient>
-    <pattern id="camera-grain" width="6" height="6" patternUnits="userSpaceOnUse">
-      <rect width="6" height="6" fill="#252833"/>
-      <path d="M0 2l2-2m1 5 2-2" stroke="#393c45" stroke-width="1.5"/>
+    <pattern id="camera-grain" width="7" height="7" patternUnits="userSpaceOnUse">
+      <path d="M0 2l2-2m1 6 3-3" stroke="#9b99ab" stroke-width="2" opacity=".23"/>
     </pattern>
-    <g id="camera-body" stroke="#171c26" stroke-width="5" stroke-linejoin="round">
-      <path fill="url(#camera-aluminium)" d="M45 41V22h57v19m23 0V26h41v15m36 0V19h70v22m111 0V22h50v19"/>
-      <path d="M51 23h45m296 0h31" stroke="#44414b" stroke-dasharray="2 4" stroke-width="9"/>
-      <rect x="10" y="93" width="460" height="33" rx="9" fill="url(#camera-aluminium)"/>
-      <rect x="21" y="37" width="438" height="265" rx="18" fill="url(#camera-aluminium)"/>
-      <path d="M28 49h423M31 289h415" stroke="#fff6df" stroke-width="3" opacity=".8"/>
-      <rect x="21" y="100" width="438" height="182" rx="7" fill="url(#camera-grain)"/>
-      <path d="M31 104v172m416-172v172" stroke="#161923" stroke-width="10"/>
+    <!-- Mirror the top plate and finder when the body turns. -->
+    <g id="camera-body" fill="url(#camera-metal)" stroke="#0a0b14" stroke-width="5">
+      <path d="M45 78V53h59v25m14 0V47h56v31m54-48V12h64v18"/>
+      <path d="M48 59h54m19-6h50" stroke="#85838d" stroke-dasharray="2 4" stroke-width="9"/>
+      <path d="M48 54h53m20-6h50m59-34h59" stroke="url(#camera-rim)" stroke-width="3"/>
+      <rect x="9" y="101" width="462" height="24" rx="10" fill="url(#camera-rim)"/>
+      <rect x="22" y="72" width="436" height="224" rx="16"/>
+      <path d="M29 79h421M32 288h411" stroke="#a7a3af" opacity=".45" stroke-width="3"/>
+      <path d="M178 97v-25l30-44h104l30 44v25z"/>
+      <path d="M182 75l28-44h100l28 44" fill="none" stroke="url(#camera-rim)" stroke-width="3"/>
+      <path d="M180 78h160v16H180z" fill="#181923" stroke="none"/>
     </g>
   </defs>
-  <use href="#camera-body"/>
-  <g class="studio-camera__front" fill="#232531" stroke="#10141e" stroke-width="5">
-    <rect x="327" y="52" width="81" height="37" rx="5"/>
-    <rect x="337" y="58" width="61" height="25" rx="2" fill="url(#camera-glass)"/>
-    <rect x="201" y="61" width="78" height="18" rx="4" fill="#c3bab2" stroke="#555361"/>
-    <circle cx="149" cy="70" r="12" fill="#7e8995"/>
-    <circle cx="359" cy="183" r="10" fill="#e5c49c"/>
-    <circle cx="229" cy="193" r="97" fill="url(#camera-aluminium)"/>
-    <circle cx="229" cy="193" r="85" stroke-width="9" stroke-dasharray="3 4"/>
-    <circle cx="229" cy="193" r="69" stroke="#a5a1a1" stroke-width="3"/>
-    <circle cx="229" cy="193" r="53" fill="url(#camera-glass)" stroke-width="10"/>
-    <path d="M198 171q8-15 25-15m35 62-12 7" stroke="#f9ebc4" stroke-linecap="round" fill="none"/>
+
+  <g class="studio-camera__front">
+    <use href="#camera-body"/>
+    <g stroke="#0a0b14" stroke-width="5">
+      <path d="M18 116q0-28 18-28h66l18 16v174l-13 17H38q-20 0-20-23z" fill="url(#camera-metal)"/>
+      <path d="M27 134h62l14 12v129l-12 12H36q-9 0-9-12z" fill="url(#camera-grain)" stroke="none"/>
+      <path d="M22 119h76l19-14M98 119v158l-10 12" fill="none"/>
+      <rect x="40" y="80" width="49" height="24" rx="11" fill="url(#camera-rim)"/>
+      <circle cx="145" cy="98" r="9" fill="#676374"/>
+      <circle cx="378" cy="245" r="11" fill="#383847"/>
+    </g>
+    <g fill="#fff9ee" text-anchor="middle">
+      <text x="260" y="67" font-family="Georgia, serif" font-size="29" font-weight="bold" letter-spacing="1">SONY</text>
+      <text x="401" y="126" font-family="Arial, sans-serif" font-size="48" font-style="italic">α</text>
+      <text x="401" y="154" font-family="Georgia, serif" font-size="24">7Ⅲ</text>
+    </g>
+    <!-- Copper E-mount, knurled barrel and two opposing reflections. -->
+    <g fill="#181923" stroke="#0b0c15">
+      <circle cx="260" cy="191" r="114" stroke-width="6"/>
+      <circle cx="260" cy="191" r="109" stroke="#ff7627" stroke-width="6"/>
+      <circle cx="256" cy="199" r="105" fill="url(#camera-metal)" stroke-width="5"/>
+      <circle cx="256" cy="199" r="99" stroke="url(#camera-rim)" stroke-dasharray="2 4" stroke-width="9"/>
+      <circle cx="256" cy="199" r="91" stroke="url(#camera-rim)" stroke-width="3"/>
+      <circle cx="256" cy="199" r="80" fill="url(#camera-metal)" stroke-width="8"/>
+      <circle cx="256" cy="199" r="67" fill="url(#camera-glass)" stroke-width="7"/>
+      <circle cx="256" cy="199" r="37" fill="#070d21" stroke="#213555" stroke-width="4"/>
+    </g>
+    <path d="M209 185q5-24 29-33l5 17q-11 4-19 21z" fill="#4dd6ff" opacity=".62"/>
+    <path d="M269 250q30-7 39-40-17 22-43 25z" fill="#43eee1" opacity=".68"/>
+    <path d="M210 165q7-12 21-17m50 103q10-5 14-10" fill="none" stroke="#b4f6ff" stroke-width="4" stroke-linecap="round"/>
   </g>
+
   <g class="studio-camera__back">
-    <rect x="49" y="54" width="75" height="35" rx="6" fill="#252731"/>
-    <rect x="58" y="60" width="57" height="23" rx="3" fill="url(#camera-glass)" stroke="#090f1a" stroke-width="4"/>
-    <path d="M149 70h39m-39 7h39" stroke="#65636a" stroke-width="3" stroke-dasharray="2 4"/>
-    <rect x="360" y="59" width="68" height="20" rx="6" fill="#33313c" stroke="#141621" stroke-width="4"/>
-    <path d="M368 69h52" stroke="#99969a" stroke-dasharray="2 5" stroke-width="12"/>
-    <rect x="37" y="92" width="327" height="195" rx="9" fill="#0f131d" stroke="#494b53" stroke-width="3"/>
-    <image href="{{ '/images/pics/img2.webp' | relative_url }}" x="48" y="103" width="305" height="172" preserveAspectRatio="xMidYMid slice"/>
+    <use href="#camera-body" transform="translate(480 0) scale(-1 1)"/>
+    <rect x="163" y="31" width="114" height="63" rx="16" fill="#151621" stroke="#090a12" stroke-width="5"/>
+    <rect x="181" y="43" width="78" height="37" rx="6" fill="url(#camera-glass)" stroke="#464656" stroke-width="4"/>
+    <rect x="37" y="99" width="327" height="186" rx="9" fill="#0f131d" stroke="#494b53" stroke-width="3"/>
+    <image href="{{ '/images/pics/img2.webp' | relative_url }}" x="48" y="106" width="305" height="172" preserveAspectRatio="xMidYMid slice"/>
     <g fill="#fffaf0" font-family="Pixelify, monospace" font-size="14">
-      <rect x="48" y="103" width="305" height="25" fill="#111721" opacity=".64"/>
-      <path d="M60 109v13l10-6.5zM328 113h10v5h-10zM342 114h2v3h-2z"/>
-      <text x="78" y="120">SHENZHEN</text>
-      <path d="M325 111h16v9h-16zM64 151v-9h10m253 0h10v9m-273 96v10h10m253 0h10v-10" fill="none" stroke="#fffaf0" stroke-width="2"/>
+      <rect x="48" y="106" width="305" height="25" fill="#111721" opacity=".64"/>
+      <path d="M60 112v13l10-6.5zM328 116h10v5h-10zM342 117h2v3h-2z"/>
+      <text x="78" y="123">SHENZHEN</text>
+      <path d="M325 114h16v9h-16zM64 151v-9h10m253 0h10v9m-273 96v10h10m253 0h10v-10" fill="none" stroke="#fffaf0" stroke-width="2"/>
     </g>
     <g fill="#363a47" stroke="#101521" stroke-width="4">
-      <circle cx="402" cy="129" r="12"/>
-      <circle cx="402" cy="195" r="34"/>
-      <circle cx="402" cy="195" r="16" fill="#222734"/>
-      <rect x="380" y="247" width="44" height="14" rx="7"/>
+      <circle cx="406" cy="123" r="13"/>
+      <circle cx="406" cy="190" r="36"/>
+      <circle cx="406" cy="190" r="17" fill="#222734"/>
+      <rect x="382" y="243" width="48" height="20" rx="8"/>
     </g>
-    <path d="M399 124v10l8-5zM398 172l4-5 4 5zm0 46 4 5 4-5zm-18-27-5 4 5 4zm44 0 5 4-5 4z" fill="#e7decb"/>
-    <path d="M393 191h3v-3h5v3h3v-3h5v3h3v6h-3v3h-3v3h-6v-3h-3v-3h-4z" fill="#eaa083"/>
-    <circle cx="312" cy="71" r="5" fill="#71be95" stroke="#3d4346" stroke-width="2"/>
+    <path d="M403 118v10l8-5zM402 167l4-5 4 5zm0 46 4 5 4-5zm-18-27-5 4 5 4zm44 0 5 4-5 4z" fill="#e7decb"/>
+    <path d="M397 186h3v-3h5v3h3v-3h5v3h3v6h-3v3h-3v3h-6v-3h-3v-3h-4z" fill="#eaa083"/>
+    <circle cx="341" cy="88" r="5" fill="#71be95" stroke="#161823" stroke-width="2"/>
   </g>
 </svg>

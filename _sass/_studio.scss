@@ -119,11 +119,11 @@ html:not([data-theme="dark"]) .icon-sun, html[data-theme="dark"] .icon-moon { di
   .site-bar { max-width: 1840px; }
   .site-bar span, .studio-intro h1, .studio-intro p, .i18n-switch, .i18n-switch > span, .studio-link { transition: none; }
 }
-@media (max-width: 940px) and (min-width: 851px) {
+@media (max-width: 1060px) and (min-width: 961px) {
   .site-bar .site-links { gap: 16px; }
   .site-bar .site-tools { gap: 3px; }
 }
-@media (max-width: 850px) {
+@media (max-width: 960px) {
   .site-bar {
     .site-links { display: none; }
     .site-menu { display: block; }
@@ -190,8 +190,8 @@ body.page-home {
   --studio-ink: var(--ink);
   --title-shadow: #fff7cf;
   --control-gutter: clamp(16px, 3vw, 48px);
-  --illustration: #{url("../../images/studio-day.webp")};
-  --portrait: #{url("../../images/studio-portrait.webp")};
+  --illustration: #{url("../../images/studio-day.webp?v=#{$studio-version}")};
+  --portrait: #{url("../../images/studio-portrait.webp?v=#{$studio-version}")};
   --art-filter: saturate(.62) contrast(.94);
   --sky-filter: saturate(.58) hue-rotate(10deg) brightness(.92);
 }
@@ -231,8 +231,8 @@ html[data-theme="dark"] body.page-home {
   --paper: #f7f0dc;
   --studio-ink: #fff6db;
   --title-shadow: #27314c;
-  --illustration: #{url("../../images/studio-night.webp")};
-  --portrait: #{url("../../images/studio-portrait-night.webp")};
+  --illustration: #{url("../../images/studio-night.webp?v=#{$studio-version}")};
+  --portrait: #{url("../../images/studio-portrait-night.webp?v=#{$studio-version}")};
   --art-filter: saturate(.72);
   --sky-filter: saturate(.65) brightness(1.16) contrast(.9);
   #main.studio-main { background: #19263f; }
@@ -356,9 +356,9 @@ html[data-language="zh"] .studio-intro h1 { font-size: clamp(38px, unquote("min(
 .studio-link--cv { left: 27%; top: 62%; width: 17%; height: 20%; }
 .studio-link--publications { left: 1%; top: 80%; width: 10%; height: 10%; }
 .studio-link--projects { left: 56%; top: 62%; width: 17%; height: 19%; }
-.studio-link--footprint { left: 88%; top: 80%; width: 8%; height: 9%; }
+.studio-link--footprint { left: 88%; top: 79%; width: 8%; height: 11%; }
 .desk-lamp { left: 14%; top: 52%; width: 13%; height: 25%; }
-.desk-cat { left: 73%; top: 76%; width: 13%; height: 12%; }
+.desk-cat { left: 73%; top: 75%; width: 14%; height: 15%; }
 .studio-tag, .studio-control, .clock-list {
   border: 2px solid var(--ink);
   border-radius: 8px;
@@ -400,7 +400,7 @@ html[data-language="zh"] .studio-intro h1 { font-size: clamp(38px, unquote("min(
 .studio-link--footprint .studio-tag { left: 26%; }
 .studio-link::after { content: ""; position: absolute; inset: -26px 0 75%; }
 #main .studio-link:focus, #main .desk-lamp:focus-visible, #main .desk-cat:focus-visible { box-shadow: none; outline: none; }
-.studio-link:focus-visible .studio-tag, .desk-lamp:focus-visible .studio-tag, .desk-cat:focus-visible .cat-nap {
+.studio-link:focus-visible .studio-tag, .desk-lamp:focus-visible .studio-tag, .desk-cat:focus-visible .cat-heart {
   outline: 3px solid white;
   outline-offset: 4px;
 }
@@ -435,7 +435,7 @@ html[data-language="zh"] .studio-intro h1 { font-size: clamp(38px, unquote("min(
   opacity: 0;
   transition: transform .2s;
 }
-.desk-cat .studio-tag[hidden], .desk-cat.purring .cat-nap { display: none; }
+html:not([data-theme="dark"]) .cat-nap, .desk-cat .studio-tag[hidden], .desk-cat.purring .cat-nap { display: none; }
 .desk-cat:hover .cat-heart, .desk-cat:focus-visible .cat-heart { opacity: 1; transform: translateY(-6px); }
 .desk-cat.purring .cat-heart { animation: cat-love .95s ease-out both; }
 @keyframes cat-love {
@@ -468,6 +468,13 @@ html[data-language="zh"] .studio-intro h1 { font-size: clamp(38px, unquote("min(
   &::-webkit-details-marker { display: none; }
   &:hover { transform: translateY(-3px); }
   &:active { transform: translate(1px, 2px); }
+}
+// When navigation collapses, keep Darkroom one tap away alongside the clock and radio.
+.studio-darkroom { display: none; }
+@media (max-width: 960px) {
+  .studio-darkroom { display: flex; color: var(--ink); white-space: nowrap; }
+  .studio-darkroom:visited { color: var(--ink); }
+  .studio-darkroom svg { flex: none; }
 }
 .no-js .studio-music, .no-js .studio-clocks, .no-js .desk-lamp, .no-js .desk-cat { display: none; }
 .studio-clocks {
@@ -544,7 +551,7 @@ $desk-layout: "(aspect-ratio > 4/5)";
   }
   .studio-link--about { left: 41%; top: 70%; width: 18%; height: 24%; }
   .studio-link--about .studio-tag { min-height: 41px; }
-  .desk-cat { left: 69%; top: 86%; width: 19%; height: 8%; }
+  .desk-cat { left: 69%; top: 86.5%; width: 18%; height: 7%; }
   .desk-lamp { left: 10%; top: 70%; width: 16%; height: 13%; }
   .desk-lamp .studio-tag { left: 85%; }
   .cat-nap { font-size: 14px; }
@@ -615,7 +622,7 @@ $desk-layout: "(aspect-ratio > 4/5)";
   .cat-nap { left: 2%; }
 }
 @media (max-width: 660px) and #{$desk-layout}, (max-height: 350px) and (orientation: landscape) {
-  .studio-clocks summary .i18n-switch, .studio-music .i18n-switch { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .studio-clocks summary .i18n-switch, .studio-darkroom .i18n-switch { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .studio-tag .desk-icon { display: none; }
   .studio-control { min-width: 42px; justify-content: center; }
   .studio-link--footprint .studio-tag { left: 23%; }
@@ -634,7 +641,16 @@ $desk-layout: "(aspect-ratio > 4/5)";
   .studio-link--cv .studio-tag { left: 35%; }
   .studio-link--publications .studio-tag { left: 103%; bottom: calc(100% - 7px); }
   .studio-link--footprint .studio-tag { left: 0; bottom: calc(100% - 7px); }
-  .desk-cat { top: 75%; }
+}
+@media (max-width: 960px) and #{$desk-layout} {
+  .studio-darkroom { margin: 0 10px 0 auto; }
+}
+@media (max-width: 880px) and #{$desk-layout}, (max-width: 450px) and (max-aspect-ratio: 4/5) {
+  .studio-music .i18n-switch { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .studio-music { min-width: 44px; justify-content: center; }
+}
+@media (max-width: 375px) and (max-aspect-ratio: 4/5) {
+  .studio-clocks summary .i18n-switch { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .cat-nap { animation: doze 4s steps(5) infinite; }

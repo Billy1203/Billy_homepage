@@ -89,6 +89,13 @@ def check_drawing(page):
     for width, height in [(1440, 900), (3840, 1080), (820, 820), (768, 1024),
                           (320, 568), (844, 390), (390, 844)]:
         page.set_viewport_size({'width': width, 'height': height})
+        direct = page.locator('.site-links a[href$="/tools/darkroom/"]:visible, .studio-darkroom:visible')
+        expect(direct).to_have_count(1)
+        assert direct.evaluate("""el => {
+            const box = el.getBoundingClientRect();
+            return box.left >= 0 && box.right <= innerWidth &&
+                document.elementFromPoint(box.x + box.width/2, box.y + box.height/2)?.closest('a') === el;
+        }"""), (width, height)
         bounds = page.locator('.studio-map').bounding_box()
         ratio = 941 / 1672 if width / height <= 4 / 5 else 1672 / 941
         assert abs(bounds['height'] * ratio - bounds['width']) < 1, (width, height)
@@ -121,19 +128,14 @@ with sync_playwright() as pw:
     expect(page.locator('.coffee-splashes')).to_be_hidden()
 
     camera = page.locator('.studio-link--footprint')
-    menu = page.locator('#studio-camera-menu')
-    footprints = menu.locator('[data-camera-footprints]')
-    darkroom = menu.locator('[data-camera-darkroom]')
-    camera.press('Enter')
-    expect(menu).to_be_visible()
-    expect(footprints).to_be_focused()
-    expect(footprints).to_contain_text('足迹', use_inner_text=True)
+    darkroom = page.locator('.studio-darkroom')
+    expect(page.locator('#studio-camera-menu')).to_have_count(0)
+    expect(camera).to_contain_text('足迹', use_inner_text=True)
     expect(darkroom).to_contain_text('暗房', use_inner_text=True)
-    page.keyboard.press('Escape')
-    expect(menu).to_be_hidden()
-    expect(camera).to_be_focused()
-    camera.locator('.studio-object').click()
-    footprints.click()
+    darkroom.click()
+    page.wait_for_url(urljoin(home, 'tools/darkroom/'))
+    page.go_back()
+    camera.press('Enter')
     expect(page.locator('.studio-camera__back')).to_have_css('opacity', '1')
     expect(page.locator('.studio-intro')).to_have_css('opacity', '0')
     page.keyboard.press('Escape')
@@ -142,8 +144,6 @@ with sync_playwright() as pw:
     page.set_viewport_size({'width': 1280, 'height': 800})
     for name, route in routes.items():
         page.locator(f'.studio-link--{name} .studio-object').click()
-        if name == 'footprint':
-            footprints.click()
         page.wait_for_url(urljoin(home, route))
         expect(page.locator('html.studio-arrival')).to_have_count(1)
         page.go_back()
@@ -151,8 +151,6 @@ with sync_playwright() as pw:
 
     page.emulate_media(reduced_motion='reduce')
     camera.locator('.studio-tag').click()
-    expect(menu).to_be_visible()
-    footprints.click()
     page.wait_for_url(urljoin(home, 'plogs/'))
     assert not page.locator('html.studio-arrival').count()
     page.locator('.site-brand').click()
@@ -162,12 +160,11 @@ with sync_playwright() as pw:
     page.reload()
     check_view(page, 'shenzhen', 'night', False)
     page.locator('#language-toggle button').click()
-    camera.locator('.studio-object').click()
-    expect(darkroom).to_contain_text('Darkroom', use_inner_text=True)
-    darkroom.press('Enter')
+    nav_darkroom = page.locator('.site-links a[href$="/tools/darkroom/"]')
+    expect(nav_darkroom).to_contain_text('Darkroom', use_inner_text=True)
+    nav_darkroom.press('Enter')
     page.wait_for_url(urljoin(home, 'tools/darkroom/'))
     page.go_back()
-    expect(menu).to_be_hidden()
     page.goto(urljoin(home, 'projects/'))
     page.locator('#project-archive a[href$="/tools/darkroom/"]').click()
     page.wait_for_url(urljoin(home, 'tools/darkroom/'))
@@ -175,6 +172,9 @@ with sync_playwright() as pw:
     plain = browser.new_page(java_script_enabled=False)
     plain.route('https://**', lambda route: route.continue_() if route.request.url.startswith(home) else route.abort())
     plain.goto(home)
+    plain.locator('.site-links a[href$="/tools/darkroom/"]').click()
+    plain.wait_for_url(urljoin(home, 'tools/darkroom/'))
+    plain.go_back()
     plain.locator('.studio-link--footprint .studio-object').click()
     plain.wait_for_url(urljoin(home, 'plogs/'))
     plain.close()

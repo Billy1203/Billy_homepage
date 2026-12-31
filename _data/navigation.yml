@@ -29,3 +29,9 @@ main:
     title_short: "plog"
     title_short_zh: "足迹"
     url: /plogs/
+
+  - title: "Darkroom"
+    title_zh: "暗房"
+    title_short: "Darkroom"
+    title_short_zh: "暗房"
+    url: /tools/darkroom/

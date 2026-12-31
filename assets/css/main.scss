@@ -43,6 +43,7 @@
 
 @import "reading";
 @import "article";
+$studio-version: "{{ site.asset_version | uri_escape }}";
 @import "studio";
 @import "city-view";
 @import "desk-player";

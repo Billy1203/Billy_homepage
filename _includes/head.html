@@ -46,7 +46,7 @@
     scene.as = 'image';
     var portrait = window.matchMedia('(max-aspect-ratio: 4/5)').matches;
     var variant = portrait ? (theme === 'dark' ? 'portrait-night' : 'portrait') : (theme === 'dark' ? 'night' : 'day');
-    scene.href = {{ '/images/studio-' | relative_url | jsonify }} + variant + '.webp';
+    scene.href = {{ '/images/studio-' | relative_url | jsonify }} + variant + '.webp?v={{ asset_version | uri_escape }}';
     document.head.appendChild(scene);
     var cities = {{ site.data.desk.clocks | map: 'key' | jsonify }};
     var city;
