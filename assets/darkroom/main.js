@@ -101,6 +101,8 @@ const finishNames={
 };
 const phones=DarkroomDevice.models;
 let device,wallpaper=null,useLens=false,lookMime='jpg',curveKey='';
+let classicOn=true,grainOn=false,grainLevel=2;
+const grainNames=[null,['细腻','Fine'],['适中','Medium'],['粗犷','Coarse']];
 const suggestDevice=()=>!photo||photo.sample?{model:'pro',matches:[]}:DarkroomDevice.recommend(photo.w,photo.h,photo.name);
 function resetDevice(keepManual=false){
   $('position').value=50;
@@ -122,8 +124,28 @@ function deviceName(id){
 }
 function resetLook(){
   $('strength').value=100;$('ev').value=0;useLens=false;lookMime='jpg';
+  classicOn=true;grainOn=false;grainLevel=2;
 }
-function lookSettings(){return {strength:+$('strength').value,ev:+$('ev').value/10}}
+function lookSettings(){
+  return {strength:classicOn?+$('strength').value:0,ev:classicOn?+$('ev').value/10:0,
+    grain:grainOn?grainLevel:0}
+}
+function lookName(short=false){
+  const parts=[];
+  if(classicOn)parts.push(short?t('滤镜','Filter'):'Billy Classic');
+  if(useLens)parts.push(t('旋焦','Swirl'));
+  if(grainOn){
+    const name=t(...grainNames[grainLevel]);
+    parts.push(short?t('颗粒','Grain'):t(name+'颗粒',name+' grain'));
+  }
+  return parts.join(' + ')||(short?t('滤镜','Filter'):t('原图','Original'))
+}
+function lookSuffix(){
+  const parts=[];
+  if(classicOn)parts.push('billy-classic');
+  if(grainOn)parts.push('grain-'+grainNames[grainLevel][1].toLowerCase());
+  return parts.join('-')
+}
 function deviceSettings(){return {...device,position:+$('position').value,shadow:+$('shadow').value}}
 function lookDimensions(){return fit(photo.c.width,photo.c.height,useLens?2560:4096,useLens?5200000:12000000)}
 function screenSource(){
@@ -226,13 +248,18 @@ function editUI(){
   frame.setAttribute('aria-label',page==='lens'?t('对焦','Focus'):t('预览','Preview'));
   if(look){
     buttonState('mime',lookMime);
+    buttonState('grain',grainOn?grainLevel:0);
+    $('grainEnabled').setAttribute('aria-checked',String(grainOn));
+    $('classicEnabled').setAttribute('aria-checked',String(classicOn));
+    $('classicControls').hidden=$('curvePanel').hidden=!classicOn;
     $('withLens').setAttribute('aria-checked',String(useLens));
     $('withLens').setAttribute('aria-label',t('叠加旋焦效果','Include swirl'));
-    text($('editInfo'),showOrig?t('原图','Original'):'Billy Classic'+(useLens?t(' + 旋焦',' + Swirl'):''));
+    text($('editInfo'),showOrig?t('原图','Original'):lookName());
     if(photo)text($('lookSize'),fmt(...lookDimensions())+' px');
-    toneChart()
+    if(classicOn)toneChart()
   }
-  text($('filterSource'),useLens?t('滤镜 + 旋焦','Filter + Swirl'):t('滤镜','Filter'));
+  $('filterSource').hidden=!classicOn&&!grainOn;
+  text($('filterSource'),lookName(true));
 }
 function editChanged(fast=false){
   revision++;result=null;showOrig=false;sync();updateLayers();request(fast,fast?24:0)
@@ -263,6 +290,18 @@ for(const key of ['color','fit','side']){
   for(const b of all('[data-'+key+']'))b.onclick=()=>{device[key]=b.dataset[key];editChanged()}
 }
 for(const b of all('[data-mime]'))b.onclick=()=>{lookMime=b.dataset.mime;sync()};
+$('classicEnabled').onclick=()=>{classicOn=!classicOn;editChanged()};
+$('grainEnabled').onclick=()=>{grainOn=!grainOn;editChanged()};
+for(const b of all('[data-grain]')){
+  const level=+b.dataset.grain;
+  b.onclick=()=>{grainOn=true;grainLevel=level;editChanged()};
+  // Use the same tonal ramp on all three chips so only the texture changes.
+  const chip=b.querySelector('canvas'),w=chip.width,h=chip.height,g=read(chip);
+  const ramp=g.createLinearGradient(0,h,w*.86,0);
+  ramp.addColorStop(0,'#50433a');ramp.addColorStop(.52,'#a38b77');ramp.addColorStop(1,'#e0cbb0');
+  g.fillStyle=ramp;g.fillRect(0,0,w,h);
+  drawData(chip,w,h,DarkroomGrain.apply(rgba(chip),w,h,level));
+}
 $('withLens').onclick=()=>{useLens=!useLens;editChanged()};
 $('island').onclick=()=>{device.island=!device.island;editChanged()};
 $('lookCompress').onclick=()=>switchPage('compress');
@@ -471,6 +510,7 @@ function processJob(job){
     pixels=DarkroomOptics.render(job)
   }
   if(job.look)DarkroomClassic.apply(pixels,job.look);
+  if(job.look?.grain)DarkroomGrain.apply(pixels,job.w,job.h,job.look.grain,job.sourceW,job.sourceH);
   return pixels
 }
 const workerSource=processJob.toString()+'\n'+`
@@ -484,7 +524,7 @@ let thread=null,workerDisabled=false,abortThread=null;
 function worker(){
   if(workerDisabled||!window.Worker)return null;
   if(!thread){
-    const body=['optics','classic'].map(id=>{
+    const body=['optics','classic','grain'].map(id=>{
       const engine=$(id);
       return engine.src?'importScripts('+JSON.stringify(engine.src)+');':engine.textContent
     }).join('\n');
@@ -526,6 +566,7 @@ async function raster(w,h,apply,mapView=false,look=null){
   if(!apply&&!mapView&&!look)return image;
   const job=apply||mapView?options(w,h):{w,h};
   job.src=rgba(image);job.lens=apply;job.look=look;let px;
+  if(look?.grain){job.sourceW=photo.c.width;job.sourceH=photo.c.height}
   if(mapView){
     const d=DarkroomOptics.depthLayout(job);px=job.src;
     for(let i=0;i<d.length;i++)px[4*i]=px[4*i+1]=px[4*i+2]=d[i]*255
@@ -587,7 +628,8 @@ function settings(source){
 }
 async function produce(source,id){
   const {w,h,budget,quality,keep,key,apply,look}=settings(source);
-  const name=photo.name.replace(/\.[^.]+$/,'')+'-'+formats[recipe][6]+(apply?'-swirl':'')+(look?'-billy-classic':'')+'.jpg';
+  const suffix=[formats[recipe][6],apply&&'swirl',look&&lookSuffix()].filter(Boolean).join('-');
+  const name=photo.name.replace(/\.[^.]+$/,'')+'-'+suffix+'.jpg';
   if(result?.key===key)return result;
   if(keep)return {width:w,height:h,quality:null,kept:true,key,blob:photo.file,name,met:true};
   const c=await raster(w,h,apply,false,look);
@@ -608,7 +650,7 @@ async function fullOutput(){
   try{
     if(shot)DarkroomDevice.draw(c,screenSource(),deviceSettings());
     const out=asPNG?await png(c):await encode(c,{quality:.96});
-    const suffix=shot?phones[device.model].slug:'billy-classic'+(useLens?'-swirl':'');
+    const suffix=shot?phones[device.model].slug:[lookSuffix(),useLens&&'swirl'].filter(Boolean).join('-')||'original';
     const name=photo.name.replace(/\.[^.]+$/,'')+'-'+suffix+(asPNG?'.png':'.jpg');
     return {...out,name,shot,full:true}
   }finally{dropCanvas(c)}
@@ -616,7 +658,7 @@ async function fullOutput(){
 function resultLabel(r){return fmt(r.width,r.height)+'  ·  '+kb(r.blob.size)+(r.quality?'  ·  Q'+Math.round(r.quality*100):'')}
 function note(r){
   if(r.shot)return t('透明背景','Transparent background');
-  if(r.full)return 'Billy Classic · sRGB'+(photo?.dng?' · DNG / JPG':'');
+  if(r.full)return lookName()+' · sRGB'+(photo?.dng?' · DNG / JPG':'');
   if(!r.met)return t('未达到体积上限，请调整设置。','Over the file cap. Adjust the settings.');
   if(r.kept)return t('沿用原文件，保留原始元数据。','Unchanged JPEG, including its metadata.');
   return (photo?.dng?t('来自 DNG 预览。','From the DNG preview. '):'')+(recipe<2?t('朋友圈仍可能重新编码。','Moments may re-encode the file.'):'');
@@ -703,7 +745,7 @@ function comparisonUI(){
   $('wipe').setAttribute('aria-label',t('对比分界线','Comparison divider'));
   if(active)frame.setAttribute('aria-label',t('拖动分界线对比','Drag to compare'));
   if(edit&&editPage==='device')stage.dataset.device='true';
-  const names={lens:t('旋焦','Swirl'),look:'Billy Classic'+(useLens?t(' + 旋焦',' + Swirl'):''),
+  const names={lens:t('旋焦','Swirl'),look:lookName(),
     device:deviceName(device.model),compress:t('压缩','Compression')};
   text($('editName'),names[editPage]);
   text($('editSource'),editPage==='device'&&photo.sample?t('锁屏示例','Lock screen demo'):photo.name);
@@ -876,6 +918,7 @@ function switchPage(next,keepSource=false){
     if(page==='compress'&&!keepSource&&!(prev==='compare'&&editPage==='compress')){
       srcMode=(prev==='compare'?editPage:prev)==='look'?'look':'original'
     }
+    if(page==='compress'&&srcMode==='look'&&!classicOn&&!grainOn)srcMode=useLens?'lens':'original';
     if(page==='lens')drawGuide();
     request()
   }
