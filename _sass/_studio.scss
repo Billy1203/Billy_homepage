@@ -115,15 +115,28 @@ body { background: var(--site-bg); }
 .no-js [data-reading-toggle], .no-js .site-bar #language-toggle, .no-js .site-bar #theme-toggle,
 html:not([data-theme="dark"]) .icon-sun, html[data-theme="dark"] .icon-moon { display: none; }
 .flag-mini {
-  display: inline-flex;
+  position: absolute;
+  right: calc(6px + env(safe-area-inset-right));
+  bottom: 0;
+  display: flex;
   align-items: center;
-  min-height: 28px;
+  width: 84px;
+  min-height: 24px;
   font: 11px/1.2 var(--site-system-sans-font);
   color: var(--site-text-muted);
-  img { display: block; width: auto; max-width: 84px; height: auto; }
+  mix-blend-mode: multiply;
+  img { display: block; width: 100%; height: auto; transition: none; }
 }
-// Keep a stable image URL so theme changes don't log additional page views.
-html[data-theme="dark"] .flag-mini img { filter: invert(1); }
+// Blend the white paper into the page without reloading the image on theme changes.
+@mixin light-counter-ink {
+  mix-blend-mode: screen;
+  img { filter: invert(1); }
+}
+html[data-theme="dark"] .flag-mini { @include light-counter-ink; }
+.studio-main > .flag-mini {
+  z-index: 4;
+  bottom: env(safe-area-inset-bottom);
+}
 .page-home {
   .site-header { border-bottom: 2px solid var(--ink); }
   .site-bar { max-width: 1840px; }
@@ -189,17 +202,6 @@ html[data-theme="dark"] .flag-mini img { filter: invert(1); }
 @media (max-width: 350px) {
   .site-bar { padding: 0 5px 0 8px; }
   .site-bar .site-brand { font-size: 20px; }
-}
-@media (max-width: 410px) {
-  .page-home .site-bar {
-    position: relative;
-    .site-brand span { transform: translateY(-9px); font-size: 20px; }
-    .flag-mini { position: absolute; left: 54px; top: 50%; min-height: 22px; }
-    .flag-mini img { max-width: 76px; max-height: 19px; }
-  }
-}
-@media (max-width: 350px) {
-  .page-home .site-bar .flag-mini { left: 48px; }
 }
 
 body.page-home {
@@ -471,7 +473,7 @@ html:not([data-theme="dark"]) .cat-nap, .desk-cat .studio-tag[hidden], .desk-cat
   position: absolute;
   left: var(--control-gutter);
   right: var(--control-gutter);
-  bottom: calc(clamp(17px, 2.6vh, 32px) + env(safe-area-inset-bottom));
+  bottom: calc(clamp(26px, 2.6vh, 32px) + env(safe-area-inset-bottom));
   z-index: 4;
   pointer-events: none;
   > * { pointer-events: auto; }
@@ -520,6 +522,10 @@ html:not([data-theme="dark"]) .cat-nap, .desk-cat .studio-tag[hidden], .desk-cat
 
 // Keep the two compositions mutually exclusive as the window crosses 4:5.
 $desk-layout: "(aspect-ratio > 4/5)";
+// The desk's lower edge is dark wood in both themes, unlike the portrait toolbar.
+@media #{$desk-layout} {
+  .studio-main > .flag-mini { @include light-counter-ink; }
+}
 @media (max-width: 1080px), (max-height: 665px) {
   .studio-tag { min-height: 38px; font-size: 14px; padding: 7px 11px; gap: 6px; }
   .studio-link--publications .studio-tag { left: 92%; }
@@ -532,7 +538,7 @@ $desk-layout: "(aspect-ratio > 4/5)";
     min-height: 420px;
     --illustration: var(--portrait);
     background: #83cbe0;
-    --tool-height: calc(65px + env(safe-area-inset-bottom));
+    --tool-height: calc(76px + env(safe-area-inset-bottom));
     --art-width: 100cqw;
     --art-height: calc(var(--art-width) * 1672 / 941);
     --trim: clamp(0px, 24.5dvh + 176px + var(--art-height) * .3 + var(--tool-height) - 100cqh, var(--art-height) * .045);
@@ -578,7 +584,7 @@ $desk-layout: "(aspect-ratio > 4/5)";
   .cat-nap { font-size: 14px; }
   .desk-lamp .studio-tag, .desk-cat .studio-tag { white-space: normal; width: 128px; }
   .desk-cat .studio-tag { left: 35%; }
-  .studio-tools { inset: auto 0 0; height: var(--tool-height); padding: 0 16px env(safe-area-inset-bottom); border-top: 2px solid var(--ink); background: var(--site-bg); }
+  .studio-tools { inset: auto 0 0; height: var(--tool-height); padding: 0 16px calc(24px + env(safe-area-inset-bottom)); border-top: 2px solid var(--ink); background: var(--site-bg); }
   .studio-control { padding: 7px 9px; gap: 7px; font-size: 13px; }
   .studio-clocks time { font-size: 14px; }
 }
@@ -594,7 +600,6 @@ $desk-layout: "(aspect-ratio > 4/5)";
   .studio-link--about .studio-tag { min-height: 36px; bottom: calc(100% + 12px); }
 }
 @media (max-aspect-ratio: 4/5) and (max-height: 600px) {
-  #main.studio-main { --tool-height: calc(55px + env(safe-area-inset-bottom)); }
   .studio-intro p { margin: .25em 0 0; }
   .studio-contact a { height: 32px; }
 }

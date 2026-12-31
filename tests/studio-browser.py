@@ -89,6 +89,15 @@ def check_drawing(page):
     for width, height in [(1440, 900), (3840, 1080), (820, 820), (768, 1024),
                           (320, 568), (844, 390), (390, 844)]:
         page.set_viewport_size({'width': width, 'height': height})
+        expect(page.locator('.site-header .flag-mini')).to_have_count(0)
+        assert page.locator('.studio-main > .flag-mini').evaluate("""el => {
+            const r = el.getBoundingClientRect();
+            const hit = document.elementFromPoint(r.x + r.width/2, r.y + r.height/2);
+            const radio = document.querySelector('.studio-music').getBoundingClientRect();
+            return r.right <= innerWidth && innerWidth - r.right <= 12 &&
+                Math.abs(innerHeight - r.bottom) <= 1 &&
+                r.top >= radio.bottom && hit?.closest('a') === el;
+        }"""), (width, height)
         direct = page.locator('.site-links a[href$="/tools/darkroom/"]:visible, .studio-darkroom:visible')
         expect(direct).to_have_count(1)
         assert direct.evaluate("""el => {
