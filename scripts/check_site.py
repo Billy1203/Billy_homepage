@@ -42,6 +42,10 @@ def check_counter(source, relative):
     assert image["src"].startswith(f"https://s01.flagcounter.com/{version}/ylM7/"), relative
     assert image.get("loading") != "lazy" and "js-theme-image" not in image.get("class", ""), relative
     assert page.links.count("https://s01.flagcounter.com/more/ylM7/") == 1, relative
+    if version == "mini":
+        container = {"index.html": "main", "tools/darkroom/index.html": "aside"}.get(relative, "footer")
+        regions = re.findall(fr"<{container}\b[^>]*>(.*?)</{container}>", source, re.S)
+        assert any('class="flag-mini"' in region for region in regions), relative
 
 
 def missing_links(root):
