@@ -19,13 +19,29 @@ class Page(HTMLParser):
     def __init__(self, source):
         super().__init__(convert_charrefs=True)
         self.links = []
+        self.counters = []
         self.feed(source)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "img" and urlsplit(attrs.get("src", "")).hostname == "s01.flagcounter.com":
+            self.counters.append(attrs)
         for key in ("href", "src", "poster"):
             if attrs.get(key):
                 self.links.append(attrs[key])
+
+
+def check_counter(source, relative):
+    # Skip Jekyll's redirect stubs. Count the landing page, not the redirect.
+    if 'class="site-header"' not in source and relative != "tools/darkroom/index.html":
+        return
+    page = Page(source)
+    assert len(page.counters) == 1, f"Expected one Flag Counter on {relative}"
+    image = page.counters[0]
+    version = "count2" if relative == "about/index.html" else "mini"
+    assert image["src"].startswith(f"https://s01.flagcounter.com/{version}/ylM7/"), relative
+    assert image.get("loading") != "lazy" and "js-theme-image" not in image.get("class", ""), relative
+    assert page.links.count("https://s01.flagcounter.com/more/ylM7/") == 1, relative
 
 
 def missing_links(root):
@@ -82,6 +98,8 @@ def check(root, baseline=None):
     for key, url in {"about": "/about/", "cv": "/cv/", "footprint": "/plogs/", "publications": "/publications/", "projects": "/projects/"}.items():
         assert f'class="studio-link studio-link--{key}" href="{url}"' in home, f"Missing direct desk link: {url}"
     assert (root / "tools/darkroom/index.html").is_file(), "Darkroom tool missing"
+    for path in root.rglob("*.html"):
+        check_counter(path.read_text(), path.relative_to(root).as_posix())
     assert 'id="studio-camera-menu"' not in home, "Camera must open Footprints directly"
     assert 'class="studio-control studio-darkroom" href="/tools/darkroom/"' in home, "Missing mobile shortcut"
     nav = re.search(r'<ul class="site-links">(.*?)</ul>', home, re.S)

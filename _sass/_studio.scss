@@ -114,6 +114,16 @@ body { background: var(--site-bg); }
 }
 .no-js [data-reading-toggle], .no-js .site-bar #language-toggle, .no-js .site-bar #theme-toggle,
 html:not([data-theme="dark"]) .icon-sun, html[data-theme="dark"] .icon-moon { display: none; }
+.flag-mini {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  font: 11px/1.2 var(--site-system-sans-font);
+  color: var(--site-text-muted);
+  img { display: block; width: auto; max-width: 84px; height: auto; }
+}
+// Keep a stable image URL so theme changes don't log additional page views.
+html[data-theme="dark"] .flag-mini img { filter: invert(1); }
 .page-home {
   .site-header { border-bottom: 2px solid var(--ink); }
   .site-bar { max-width: 1840px; }
@@ -179,6 +189,17 @@ html:not([data-theme="dark"]) .icon-sun, html[data-theme="dark"] .icon-moon { di
 @media (max-width: 350px) {
   .site-bar { padding: 0 5px 0 8px; }
   .site-bar .site-brand { font-size: 20px; }
+}
+@media (max-width: 410px) {
+  .page-home .site-bar {
+    position: relative;
+    .site-brand span { transform: translateY(-9px); font-size: 20px; }
+    .flag-mini { position: absolute; left: 54px; top: 50%; min-height: 22px; }
+    .flag-mini img { max-width: 76px; max-height: 19px; }
+  }
+}
+@media (max-width: 350px) {
+  .page-home .site-bar .flag-mini { left: 48px; }
 }
 
 body.page-home {

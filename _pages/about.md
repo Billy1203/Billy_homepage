@@ -115,11 +115,9 @@ redirect_from:
   <a class="visitor-counter-shell" href="https://s01.flagcounter.com/more/ylM7/" target="_blank" rel="noopener" aria-label="{{ page.desk.visitor_label.en }}" data-i18n-aria-label-en="{{ page.desk.visitor_label.en }}" data-i18n-aria-label-zh="{{ page.desk.visitor_label.zh }}">
     <span class="visitor-label">{% include i18n-text.html en="Visitor countries ↗" zh="访客地区统计 ↗" %}</span>
     <img
-      class="visitor-counter js-theme-image" alt=""
+      class="visitor-counter" alt="Flag Counter"
       src="https://s01.flagcounter.com/count2/ylM7/bg_F7F1E6/txt_23313D/border_D8CBB7/columns_4/maxflags_8/viewers_0/labels_0/pageviews_0/"
-      data-light-src="https://s01.flagcounter.com/count2/ylM7/bg_F7F1E6/txt_23313D/border_D8CBB7/columns_4/maxflags_8/viewers_0/labels_0/pageviews_0/"
-      data-dark-src="https://s01.flagcounter.com/count2/ylM7/bg_1B2430/txt_EFE7DB/border_3A4A59/columns_4/maxflags_8/viewers_0/labels_0/pageviews_0/"
-      loading="lazy"
+      loading="eager" fetchpriority="low" referrerpolicy="no-referrer"
       decoding="async">
   </a>
 </div>

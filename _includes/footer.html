@@ -5,6 +5,9 @@
       {% include i18n-text.html en="Last updated" zh="最近更新" %}
       <time datetime="{{ site.time | date_to_xmlschema }}">{{ site.time | date: '%Y-%m-%d' }}</time>
     </span>
+    {% unless page.permalink == '/about/' %}
+      {% include flag-counter.html bg="F5EEDF" %}
+    {% endunless %}
   </div>
   {% include display-preferences.html %}
 </div>
