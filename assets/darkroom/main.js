@@ -48,7 +48,8 @@ let photo=null,depth=null,mode='spot',page='lens',tool='focus',fx=.5,fy=.5,enabl
   zoom=1,panX=0,panY=0,overlayTimer,statusTimer,toastTimer,
   recipe=0,revision=0,loading=false,saving=false,viewId=0,timer=0,queued=null,working=false,
   result=null,last=null,dialogURL=null,dialogFile=null,
-  ref=null,returned=null,report=null,wipe=.5,pairView='split',pairBusy=false;
+  ref=null,returned=null,report=null,wipe=.5,pairView='split',pairBusy=false,
+  compareMode='edit',editPage='lens',editReady=false;
 const styles=[[18,0,65],[26,83,90],[36,100,126]];
 const formats=[
   ['朋友圈 · 高清','Moments · HD','2560 px',2560,93,1800,'moments-hd'],
@@ -62,6 +63,7 @@ const fields=[
   ['light','光斑亮度','Highlights',0,150,90,'lensFields'],['zone','清晰范围','Focus width',0,46,16,'focusFields'],
   ['angle','旋转角度','Angle',0,180,0,'focusFields'],['ratio','焦区长宽比','Aspect ratio',10,30,25,'focusFields'],
   ['strength','滤镜强度','Intensity',0,100,100,'lookFields'],['ev','曝光补偿','Exposure',-20,20,0,'lookFields'],
+  ['position','取景位置','Crop position',0,100,50,'cropFields'],
   ['shadow','投影浓度','Shadow',0,100,55,'deviceFields'],
   ['near','前景虚化','Foreground',0,100,85,'focusFields'],['quality','JPEG 质量','JPEG quality',50,100,93,'qualityFields']
 ];
@@ -87,25 +89,49 @@ axisFlip.onclick=()=>{
 };
 // Each workspace owns its output recipe. The frame always uses the original
 // screenshot, even when a lens, mask or color profile was previously active.
-const finishNames={natural:['原色钛金属','Natural Titanium'],black:['黑色钛金属','Black Titanium'],
-  white:['白色钛金属','White Titanium'],desert:['沙漠色钛金属','Desert Titanium']};
+const finishNames={
+  natural:['原色钛金属','Natural Titanium'],blackTi:['黑色钛金属','Black Titanium'],
+  whiteTi:['白色钛金属','White Titanium'],desert:['沙漠色钛金属','Desert Titanium'],
+  black:['黑色','Black'],white:['白色','White'],pink:['粉色','Pink'],teal:['深青色','Teal'],
+  ultramarine:['群青色','Ultramarine'],mist:['青雾蓝色','Mist Blue'],sage:['鼠尾草绿色','Sage'],
+  lavender:['薰衣草紫色','Lavender'],softPink:['浅粉色','Soft Pink'],orange:['星宇橙色','Cosmic Orange'],
+  navy:['深蓝色','Deep Blue'],silver:['银色','Silver'],space:['深空黑色','Space Black'],
+  cloud:['云白色','Cloud White'],gold:['浅金色','Light Gold'],sky:['天蓝色','Sky Blue'],
+  glacier:['冰川蓝色','Glacier'],burgundy:['勃艮第酒红色','Burgundy'],night:['夜空色','Night Sky'],star:['星光白色','Star White']
+};
+const phones=DarkroomDevice.models;
 let device,wallpaper=null,useLens=false,lookMime='jpg',curveKey='';
-function resetDevice(){
-  device={model:!photo||photo.sample?'pro':DarkroomDevice.recommend(photo.w,photo.h).model,
-    color:'natural',fit:'contain',island:true,side:'left'};
+const suggestDevice=()=>!photo||photo.sample?{model:'pro',matches:[]}:DarkroomDevice.recommend(photo.w,photo.h,photo.name);
+function resetDevice(keepManual=false){
+  $('position').value=50;
+  if(keepManual&&device?.manual)return;
+  const model=suggestDevice().model;
+  device={model,manual:false,color:phones[model].colors[0],fit:'cover',island:true,side:'left'};
   $('shadow').value=55;
+}
+function chooseDevice(model,manual=true){
+  const profile=phones[model];
+  device.model=model;device.manual=manual;device.fit='cover';
+  if(!profile.colors.includes(device.color))device.color=profile.colors[0];
+  $('position').value=50;editChanged()
+}
+function deviceName(id){
+  if(id==='duoOuter')return t('iPhone Duo 外屏','iPhone Duo Outer');
+  if(id==='duoInner')return t('iPhone Duo 内屏','iPhone Duo Inner');
+  return phones[id].name
 }
 function resetLook(){
   $('strength').value=100;$('ev').value=0;useLens=false;lookMime='jpg';
 }
 function lookSettings(){return {strength:+$('strength').value,ev:+$('ev').value/10}}
-function deviceSettings(){return {...device,shadow:+$('shadow').value}}
+function deviceSettings(){return {...device,position:+$('position').value,shadow:+$('shadow').value}}
 function lookDimensions(){return fit(photo.c.width,photo.c.height,useLens?2560:4096,useLens?5200000:12000000)}
 function screenSource(){
   if(!photo.sample)return photo.c;
   // Only the built-in demo gets a clock. Nothing is drawn over user photos.
-  const {width:w,height:h}=DarkroomDevice.models[device.model];
-  if(wallpaper?.width===w)return wallpaper;
+  const {width:short,height:long}=phones[device.model];
+  const [w,h]=device.model==='duoInner'?[long,short]:[short,long];
+  if(wallpaper?.width===w&&wallpaper.height===h)return wallpaper;
   dropCanvas(wallpaper);wallpaper=canvas(w,h);
   const g=wallpaper.getContext('2d'),src=photo.c,sw=src.height*w/h;
   g.drawImage(src,(src.width-sw)*.52,0,sw,src.height,0,0,w,h);
@@ -113,35 +139,58 @@ function screenSource(){
   fade.addColorStop(0,'#071123b8');fade.addColorStop(.42,'#10142300');fade.addColorStop(.77,'#0000');fade.addColorStop(1,'#0508159e');
   g.fillStyle=fade;g.fillRect(0,0,w,h);
   g.fillStyle='#fffcf2';g.textAlign='center';
-  g.font='500 '+Math.round(w*.051)+'px system-ui, sans-serif';
+  const unit=Math.min(w,h*.46);
+  g.font='500 '+Math.round(unit*.051)+'px system-ui, sans-serif';
   g.fillText('Tuesday, September 9',w/2,h*.164);
-  g.font='600 '+Math.round(w*.325)+'px system-ui, sans-serif';
+  g.font='600 '+Math.round(unit*.325)+'px system-ui, sans-serif';
   g.fillText('9:41',w/2,h*.289);
-  g.lineCap='round';g.lineWidth=w*.012;g.strokeStyle='#fffcf2';g.beginPath();
-  g.moveTo(w*.33,h-w*.03);g.lineTo(w*.67,h-w*.03);g.stroke();
+  g.lineCap='round';g.lineWidth=unit*.012;g.strokeStyle='#fffcf2';g.beginPath();
+  g.moveTo(w/2-unit*.17,h-unit*.03);g.lineTo(w/2+unit*.17,h-unit*.03);g.stroke();
   return wallpaper;
 }
 function deviceUI(){
   if(!photo)return;
-  const source=screenSource(),w=source.width,h=source.height;
-  const plan=DarkroomDevice.layout(w,h,deviceSettings());
-  const suggestion=DarkroomDevice.recommend(photo.w,photo.h);
+  const source=screenSource(),profile=phones[device.model];
+  const plan=DarkroomDevice.layout(source.width,source.height,deviceSettings());
+  const suggestion=suggestDevice();
+  buttonState('family',profile.family);
   for(const key of ['model','color','fit','side'])buttonState(key,device[key]);
+  for(const b of all('[data-model]')){
+    const id=b.dataset.model;
+    b.hidden=phones[id].family!==profile.family;
+    const name=deviceName(id);
+    text(b.querySelector('span'),name.slice(7));
+    b.setAttribute('aria-label',name+' · '+fmt(phones[id].width,phones[id].height));
+  }
   for(const b of all('[data-color]')){
+    b.hidden=!profile.colors.includes(b.dataset.color);
+    b.style.order=profile.colors.indexOf(b.dataset.color);
     b.title=t(...finishNames[b.dataset.color]);b.setAttribute('aria-label',b.title)
   }
-  for(const model of ['pro','max']){
-    const tip=photo.sample||model!==suggestion.model?'':suggestion.exact?t('尺寸匹配','Exact match'):t('推荐','Suggested');
-    text($(model+'Tip'),tip)
+  const auto=$('autoModel');
+  auto.setAttribute('aria-pressed',String(!device.manual));
+  text(auto,device.manual?t('恢复自动匹配','Use auto match'):t('自动匹配','Auto match'));
+  const hint=$('modelHint'),matches=suggestion.matches;
+  hint.hidden=photo.sample;
+  if(!photo.sample){
+    const candidates=matches.map(id=>deviceName(id).slice(7)).join(' · ');
+    const confirmed=suggestion.byName&&suggestion.exact;
+    const sourceLabel=confirmed?t('尺寸与文件名匹配','Size + filename'):matches.length>1?t('同分辨率','Same size'):
+      suggestion.exact?t('尺寸匹配','Size match'):t('按比例推荐','Suggested');
+    text(hint,sourceLabel+'  '+(matches.length>1&&!confirmed?candidates:deviceName(suggestion.model)))
   }
   text($('colorName'),t(...finishNames[device.color]));
   text($('deviceSize'),fmt(plan.width,plan.height)+' px');
-  text($('deviceScale'),plan.exact?t('原像素 1:1','Native 1:1'):t('等比缩放','Scaled'));
-  $('fitOptions').hidden=plan.exact;
-  $('sideOptions').hidden=!plan.landscape;
+  text($('deviceScale'),plan.exact?t('原像素 1:1','Native 1:1'):plan.crop?t('裁切铺满','Cropped to fill'):t('等比缩放','Scaled'));
+  $('fitOptions').hidden=device.manual||plan.exact||source.width*plan.screen.height===source.height*plan.screen.width;
+  $('sideOptions').hidden=!plan.rotated;
+  $('positionRow').hidden=!plan.crop;
+  text($('positionRow').querySelector('label'),plan.crop==='x'?t('横向取景','Horizontal crop'):t('纵向取景','Vertical crop'));
+  const cutout=profile.cutout==='notch'?t('刘海','Notch'):profile.cutout==='camera'?t('前摄开孔','Camera cutout'):t('灵动岛','Dynamic Island');
+  text($('cutoutLabel'),cutout);
   $('island').setAttribute('aria-checked',String(device.island));
-  $('island').setAttribute('aria-label',t('灵动岛','Dynamic Island'));
-  text($('editInfo'),DarkroomDevice.models[device.model].name);
+  $('island').setAttribute('aria-label',cutout);
+  text($('editInfo'),deviceName(device.model));
   caption();
 }
 function toneChart(){
@@ -169,7 +218,8 @@ function editUI(){
   const shot=page==='device',look=page==='look';
   stage.dataset.device=String(shot);
   $('editInfo').hidden=!shot&&!look;
-  const label=shot?t('打开截图','Open screenshot'):t('打开照片','Open');
+  const moments=page==='compare'&&compareMode==='moments';
+  const label=shot?t('打开截图','Open screenshot'):moments&&ref?t('选择回传图','Open saved copy'):t('打开照片','Open');
   const open=$('open');text(open.querySelector('span'),label);open.title=label;open.setAttribute('aria-label',label);
   text($('export').querySelector('span'),shot?t('导出 PNG','Export PNG'):t('导出','Export'));
   if(shot)deviceUI();
@@ -177,18 +227,39 @@ function editUI(){
   if(look){
     buttonState('mime',lookMime);
     $('withLens').setAttribute('aria-checked',String(useLens));
-    $('withLens').setAttribute('aria-label',t('叠加镜头效果','Include lens settings'));
-    text($('editInfo'),showOrig?t('原图','Original'):'Billy Classic'+(useLens?t(' + 镜头',' + Lens'):''));
+    $('withLens').setAttribute('aria-label',t('叠加旋焦效果','Include swirl'));
+    text($('editInfo'),showOrig?t('原图','Original'):'Billy Classic'+(useLens?t(' + 旋焦',' + Swirl'):''));
     if(photo)text($('lookSize'),fmt(...lookDimensions())+' px');
     toneChart()
   }
-  text($('filterSource'),useLens?t('滤镜 + 镜头','Filter + Lens'):t('滤镜','Filter'));
+  text($('filterSource'),useLens?t('滤镜 + 旋焦','Filter + Swirl'):t('滤镜','Filter'));
 }
 function editChanged(fast=false){
   revision++;result=null;showOrig=false;sync();updateLayers();request(fast,fast?24:0)
 }
 function releaseWallpaper(){dropCanvas(wallpaper);wallpaper=null}
-for(const key of ['model','color','fit','side']){
+// Keep the standard and e models together in the first row.
+for(const id of ['base16','plus16','e16','pro','max','base17','air','e17','pro17','max17','pro18','max18','duoOuter','duoInner']){
+  const profile=phones[id];
+  const b=document.createElement('button');b.dataset.model=id;
+  const size=document.createElement('small');text(size,fmt(profile.width,profile.height));
+  b.append(segment(''),size);b.onclick=()=>chooseDevice(id);$('modelGrid').append(b)
+}
+for(const [color,hex] of Object.entries(DarkroomDevice.finishes)){
+  const b=document.createElement('button');b.dataset.color=color;
+  b.style.setProperty('--metal',hex);$('colors').append(b)
+}
+for(const b of all('[data-family]'))b.onclick=()=>{
+  const family=b.dataset.family;
+  if(family===phones[device.model].family)return;
+  const ids=Object.keys(phones).filter(id=>phones[id].family===family);
+  const current=phones[device.model],matches=suggestDevice().matches;
+  const corresponding=ids.find(id=>phones[id].width===current.width&&phones[id].height===current.height&&
+    phones[id].name.includes('Pro')===current.name.includes('Pro'));
+  chooseDevice(corresponding||ids.find(id=>matches.includes(id))||ids[0])
+};
+$('autoModel').onclick=()=>chooseDevice(suggestDevice().model,false);
+for(const key of ['color','fit','side']){
   for(const b of all('[data-'+key+']'))b.onclick=()=>{device[key]=b.dataset[key];editChanged()}
 }
 for(const b of all('[data-mime]'))b.onclick=()=>{lookMime=b.dataset.mime;sync()};
@@ -209,7 +280,7 @@ function translate(){
   document.documentElement.lang=english?'en':'zh-CN';
   all('[data-en]').forEach(el=>{if(!el.dataset.zh)el.dataset.zh=el.textContent;text(el,t(el.dataset.zh,el.dataset.en))});
   for(const b of all('[data-tool],#open,#before')){b.title=b.querySelector('span').textContent;b.setAttribute('aria-label',b.title)}
-  $('enabled').setAttribute('aria-label',t('启用镜头','Enable lens'));
+  $('enabled').setAttribute('aria-label',t('启用旋焦','Enable swirl'));
   text($('lang'),t('EN','中'));
   all('[data-format]').forEach((b,i)=>{
     const row=formats[i],label=document.createElement('small');
@@ -222,7 +293,7 @@ function sync(){
   buttonState('mode',mode==='band'?(+$('angle').value>45&&+$('angle').value<=135?'vertical':'horizontal'):mode);
   buttonState('source',srcMode);buttonState('format',recipe);
   for(const p of ['lens','look','device','compress','compare'])$(p+'Panel').hidden=p!==page;
-  $('tools').hidden=page!=='lens';$('compressInfo').hidden=page!=='compress';$('pairTools').hidden=page!=='compare';
+  $('tools').hidden=page!=='lens';$('compressInfo').hidden=page!=='compress';$('wipeBar').hidden=true;
   $('before').style.visibility=page==='compare'||page==='device'?'hidden':'visible';
   $('before').setAttribute('aria-pressed',String(showOrig));
   $('export').disabled=!photo||loading||saving||page==='compare';
@@ -240,8 +311,9 @@ function sync(){
   for(const [id] of fields)track(id);track('size');
   editUI();
   text($('quickName'),t('导出预设','Export')+'  ·  '+t(...formats[recipe]));
-  frame.style.cursor=page==='compare'&&pairView==='split'?'ew-resize':tool==='hand'||page!=='lens'?'grab':'crosshair';
-  $('pairLabels').hidden=page!=='compare'||!report||pairView!=='split';
+  if(page==='compare')comparisonUI();
+  frame.style.cursor=splitActive()?'ew-resize':tool==='hand'||page!=='lens'?'grab':'crosshair';
+  $('pairLabels').hidden=!splitActive();
   $('divider').hidden=$('pairLabels').hidden;
   $('plus').disabled=zoom>=5;$('minus').disabled=zoom<=1;
   text($('zoom'),zoom===1?t('适应','Fit'):Math.round(zoom*100)+'%');
@@ -308,16 +380,21 @@ function fitStage(){
   frame.style.width=w+'px';frame.style.height=h+'px';frame.style.left=(stage.clientWidth-w)*.5+panX+'px';frame.style.top=(stage.clientHeight-h)*.5+panY+'px';
 }
 function updateLayers(){
-  const compareMode=page==='compare'&&report&&pairView==='split';
-  orig.hidden=compareMode?false:!showOrig||page==='compare'||page==='device';
-  orig.style.clipPath=compareMode?'inset(0 '+(1-wipe)*100+'% 0 0)':'';
-  $('divider').style.left=wipe*100+'%';
+  const split=splitActive();
+  orig.hidden=split?false:!showOrig||page==='compare'||page==='device';
+  orig.style.clipPath=split?'inset(0 '+(1-wipe)*100+'% 0 0)':'';
+  // Do not let the frame underneath show through the transparent bare side.
+  main.style.clipPath=split&&compareMode==='edit'&&editPage==='device'?'inset(0 0 0 '+wipe*100+'%)':'';
+  if(split){
+    $('divider').style.left=wipe*100+'%';
+    $('wipe').value=Math.round(wipe*100);$('wipe').style.setProperty('--p',wipe*100+'%')
+  }
   mask.hidden=$('brushOptions').hidden||showOrig||showDepth;
   guide.hidden=page!=='lens'||showOrig;
 }
 function setZoom(q){
   zoom=clamp(q,1,5);if(zoom===1)panX=panY=0;sync();
-  if(['lens','device','look'].includes(page))request(false,120)
+  if(['lens','device','look'].includes(page)||(page==='compare'&&compareMode==='edit'&&editPage!=='compress'))request(false,120)
 }
 function drawGuide(hint=false){
   clearTimeout(overlayTimer);
@@ -361,9 +438,9 @@ async function select(file,map=false){
     }
     dropCanvas(photo?.c);dropCanvas(depth?.c);depth=null;photo=next;result=null;
     ref=returned=report=null;pairView='split';wipe=.5;
-    if(page==='compare')page='lens';
+    editReady=false;compareMode='edit';
     srcMode='original';zoom=1;panX=panY=0;
-    releaseWallpaper();resetDevice();resetLook();
+    releaseWallpaper();resetDevice(true);resetLook();
     text($('filename'),next.name);$('filename').title=next.name;text($('sourceInfo'),fmt(next.w,next.h)+(next.dng?' · DNG / JPG':''));
     const [w,h]=fit(next.c.width,next.c.height,1536);
     guide.width=mask.width=w;guide.height=mask.height=h;
@@ -371,7 +448,7 @@ async function select(file,map=false){
     if(next.sample)thumbnails(next.c);
   }catch(e){showError(e)}
   finally{
-    loading=false;busy('');sync();if(photo)request(false,0)
+    loading=false;busy('');sync();if(photo){caption();pairUI();request(false,0)}
   }
 }
 function thumbnails(c){
@@ -460,7 +537,7 @@ function cancelRequests(){
   if(abortThread)abortThread();busy('')
 }
 function request(fast=false,delay=0){
-  if(!photo||loading||saving||page==='compare')return;
+  if(!photo||loading||saving||(page==='compare'&&compareMode!=='edit'))return;
   clearTimeout(timer);const id=++viewId;queued=null;
   if(page==='compress'){result=null;outputUI();if(abortThread)abortThread()}
   timer=setTimeout(()=>{queued={id,fast};run()},delay)
@@ -469,7 +546,9 @@ async function run(){
   if(working||!queued)return;
   working=true;const {id,fast}=queued;queued=null;
   try{
-    if(page==='device'){
+    if(page==='compare'){
+      await renderEditPair(id)
+    }else if(page==='device'){
       DarkroomDevice.draw(main,screenSource(),deviceSettings(),fast?740:zoom>1?3400:1800);
       fitStage();updateLayers()
     }else if(page==='compress'){
@@ -508,7 +587,7 @@ function settings(source){
 }
 async function produce(source,id){
   const {w,h,budget,quality,keep,key,apply,look}=settings(source);
-  const name=photo.name.replace(/\.[^.]+$/,'')+'-'+formats[recipe][6]+(apply?'-lens':'')+(look?'-billy-classic':'')+'.jpg';
+  const name=photo.name.replace(/\.[^.]+$/,'')+'-'+formats[recipe][6]+(apply?'-swirl':'')+(look?'-billy-classic':'')+'.jpg';
   if(result?.key===key)return result;
   if(keep)return {width:w,height:h,quality:null,kept:true,key,blob:photo.file,name,met:true};
   const c=await raster(w,h,apply,false,look);
@@ -529,7 +608,7 @@ async function fullOutput(){
   try{
     if(shot)DarkroomDevice.draw(c,screenSource(),deviceSettings());
     const out=asPNG?await png(c):await encode(c,{quality:.96});
-    const suffix=shot?'iphone-16-pro'+(device.model==='max'?'-max':''):'billy-classic'+(useLens?'-lens':'');
+    const suffix=shot?phones[device.model].slug:'billy-classic'+(useLens?'-swirl':'');
     const name=photo.name.replace(/\.[^.]+$/,'')+'-'+suffix+(asPNG?'.png':'.jpg');
     return {...out,name,shot,full:true}
   }finally{dropCanvas(c)}
@@ -610,6 +689,74 @@ $('setFormat').onclick=()=>{closeModal();switchPage('compress',true)};
 $('share').onclick=async()=>{try{await navigator.share({files:[dialogFile]})}catch(e){if(e.name!=='AbortError')announce(t('请使用保存按钮','Use the save button'))}};
 $('dialog').onclick=e=>{if(e.target===$('dialog')){const rect=e.target.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)closeModal()}};
 
+// Keep the user's two files independent of the live before/after preview.
+// The current edit is always re-rendered, even if its last preview was queued.
+function splitActive(){
+  return page==='compare'&&pairView==='split'&&(compareMode==='edit'?editReady:!!report);
+}
+function comparisonUI(){
+  const edit=compareMode==='edit',active=splitActive();
+  buttonState('compare',compareMode);
+  $('editPair').hidden=!edit;$('momentsPair').hidden=edit;
+  $('pairTools').hidden=edit||!report;$('wipeBar').hidden=!active;
+  for(const b of all('[data-compare]'))b.disabled=loading||pairBusy;
+  $('wipe').setAttribute('aria-label',t('对比分界线','Comparison divider'));
+  if(active)frame.setAttribute('aria-label',t('拖动分界线对比','Drag to compare'));
+  if(edit&&editPage==='device')stage.dataset.device='true';
+  const names={lens:t('旋焦','Swirl'),look:'Billy Classic'+(useLens?t(' + 旋焦',' + Swirl'):''),
+    device:deviceName(device.model),compress:t('压缩','Compression')};
+  text($('editName'),names[editPage]);
+  text($('editSource'),editPage==='device'&&photo.sample?t('锁屏示例','Lock screen demo'):photo.name);
+  text($('leftTag'),edit?t('A  ·  原图','A  ·  Original'):t('A  ·  发布前','A  ·  Before'));
+  text($('rightTag'),edit?t('B  ·  当前效果','B  ·  Current'):t('B  ·  朋友圈','B  ·  Moments'));
+}
+async function renderEditPair(id){
+  busy(t('生成对比…','Preparing comparison…'));
+  if(editPage==='device'){
+    const source=screenSource();
+    const maxEdge=zoom>1?3400:1800;
+    const plan=DarkroomDevice.draw(main,source,deviceSettings(),maxEdge);
+    orig.width=main.width;orig.height=main.height;
+    const g=read(orig),{screen:s,image:a}=plan;
+    const scale=Math.min(1,maxEdge/Math.max(plan.width,plan.height));
+    // Match the crop on both sides. The original is a bare rectangular screen.
+    g.save();g.scale(scale,scale);g.beginPath();g.rect(s.x,s.y,s.width,s.height);g.clip();
+    g.imageSmoothingQuality='high';g.drawImage(source,a.x,a.y,a.width,a.height);g.restore();
+  }else{
+    let current;
+    if(editPage==='compress'){
+      const entry=await produce(srcMode,id);
+      if(id!==viewId)return;
+      result=entry;current=(await openImage(entry.blob,1800,3200000)).c;
+    }else{
+      const [w,h]=fit(photo.c.width,photo.c.height,zoom>1?1536:1100);
+      current=editPage==='look'?await raster(w,h,useLens,false,lookSettings()):await raster(w,h,enabled);
+    }
+    try{
+      if(id!==viewId)return;
+      // Match preview sampling for before/after. For compression, retain source detail.
+      const size=editPage==='compress'?fit(photo.c.width,photo.c.height,1800):[current.width,current.height];
+      scale(photo.c,...size,orig);
+      scale(current,current.width,current.height,main)
+    }finally{dropCanvas(current)}
+  }
+  editReady=true;sync();updateLayers()
+}
+function showComparison(mode){
+  if(pairBusy||loading||page!=='compare')return;
+  cancelRequests();compareMode=mode;editReady=false;pairView='split';wipe=.5;
+  zoom=1;panX=panY=0;pointer=null;
+  if(mode==='edit'){
+    request()
+  }else{
+    if(!ref&&photo.file&&!photo.dng)ref={file:photo.file,name:photo.name,w:photo.w,h:photo.h};
+    if(report)pairDisplay();
+    else if(ref||returned)setPair(ref?'ref':'ret',ref?.file||returned.file);
+    else scale(photo.c,...fit(photo.c.width,photo.c.height,1536),main);
+  }
+  sync();caption();updateLayers();pairUI()
+}
+
 // Compare the actual export against a saved copy. Extra metadata bytes alone
 // do not mean the decoded image has changed. Never assign PSNR to resized data.
 const describe=f=>f?fmt(f.w,f.h)+' · '+kb(f.file.size):t('选择文件','Choose a file');
@@ -623,12 +770,12 @@ async function sameFile(a,b){
 }
 function pairUI(){
   text($('refInfo'),describe(ref));text($('retInfo'),describe(returned));
-  text($('leftTag'),t('A  ·  发布前','A  ·  Before'));text($('rightTag'),t('B  ·  保存后','B  ·  After'));
+  if(last&&ref?.file===last.blob)text($('refInfo'),t('上次导出 · ','Last export · ')+describe(ref));
   $('last').hidden=!last||ref?.file===last.blob;
   $('chooseRef').disabled=$('chooseReturn').disabled=pairBusy;
-  const root=$('metrics');root.hidden=!report;root.replaceChildren();
+  const root=$('metrics');root.hidden=compareMode!=='moments'||!report;root.replaceChildren();
   for(const b of all('[data-view]'))b.disabled=!report||(b.dataset.view==='diff'&&!report.stats);
-  if(!report)return;
+  if(root.hidden)return;
   const {stats,exact,sized}=report;
   const h=document.createElement('h2');
   h.textContent=exact?t('文件完全一致','Identical files'):sized?t('分辨率发生变化','Resolution changed'):
@@ -663,13 +810,13 @@ function pairDisplay(){
   sync();updateLayers()
 }
 async function setPair(which,file){
-  if(pairBusy||saving||loading||!file)return;
-  pairBusy=true;pairUI();busy(t('读取文件…','Reading files…'));
+  if(page!=='compare'||compareMode!=='moments'||pairBusy||saving||loading||!file)return;
+  pairBusy=true;sync();pairUI();busy(t('读取文件…','Reading files…'));
   try{
     const src=await openImage(file);
     if(src.dng){dropCanvas(src.c);throw Error(t('请用实际发布的静态图片对比','Choose the still image you posted.'))}
     if(page!=='compare'){dropCanvas(src.c);return}
-    const item={file,w:src.w,h:src.h,name:file.name||last?.name||'A.jpg'};
+    const item={file,w:src.w,h:src.h,name:file===last?.blob?last.name:file.name||'A.jpg'};
     const left=which==='ref'?item:ref,right=which==='ret'?item:returned;
     if(!left||!right){
       ref=left;returned=right;report=null;
@@ -697,10 +844,10 @@ async function setPair(which,file){
 }
 function caption(){
   if(!photo)return;
-  if(page==='device'&&photo.sample){
+  if((page==='device'||(page==='compare'&&compareMode==='edit'&&editPage==='device'))&&photo.sample){
     const demo=DarkroomDevice.models[device.model],label=t('锁屏示例','Lock screen demo');
-    text($('filename'),label);$('filename').title=label;text($('sourceInfo'),fmt(demo.width,demo.height))
-  }else if(page==='compare'){
+    text($('filename'),label);$('filename').title=label;text($('sourceInfo'),device.model==='duoInner'?fmt(demo.height,demo.width):fmt(demo.width,demo.height))
+  }else if(page==='compare'&&compareMode==='moments'){
     const a=ref?.name||'A',b=returned?.name||'B';
     text($('filename'),a+'  /  '+b);$('filename').title=a+' / '+b;text($('sourceInfo'),'');
   }else{
@@ -717,22 +864,18 @@ function switchPage(next,keepSource=false){
   if(saving||loading||pairBusy||!photo)return;
   if(next===page){if(next==='compress')request();return}
   const prev=page;
-  if(prev==='device')releaseWallpaper();
+  if((prev==='device'&&next!=='compare')||(prev==='compare'&&next!=='device'))releaseWallpaper();
   if(location.protocol!=='file:'&&window.history&&location.hash!==routes[next]){
     try{window.history.replaceState(null,'',location.pathname+location.search+routes[next])}catch{}
   }
   cancelRequests();page=next;zoom=1;panX=panY=0;showOrig=showDepth=false;tool='focus';pointer=null;
   if(page==='compare'){
-    if(!ref&&photo.file&&!photo.dng)ref={file:photo.file,name:photo.name,w:photo.w,h:photo.h};
-    if(report)pairDisplay();
-    else if(ref||returned){
-      const f=ref?.file||returned.file;
-      setPair(ref?'ref':'ret',f)
-    }else display(orig);
-    pairUI();
+    editPage=prev;showComparison('edit');
   }else{
     if(prev==='compare'){scale(photo.c,...fit(photo.c.width,photo.c.height,1536),orig);display(orig)}
-    if(page==='compress'&&!keepSource)srcMode=prev==='look'?'look':'original';
+    if(page==='compress'&&!keepSource&&!(prev==='compare'&&editPage==='compress')){
+      srcMode=(prev==='compare'?editPage:prev)==='look'?'look':'original'
+    }
     if(page==='lens')drawGuide();
     request()
   }
@@ -748,8 +891,11 @@ function bindInput(id,cb){
 bindInput('file',file=>select(file));bindInput('depthFile',file=>select(file,true));
 bindInput('refFile',f=>setPair('ref',f));bindInput('returnFile',f=>setPair('ret',f));
 $('chooseRef').onclick=()=>pick('refFile');$('chooseReturn').onclick=()=>pick('returnFile');
-$('last').onclick=()=>{if(last)setPair('ref',new File([last.blob],last.name,{type:last.blob.type||'image/jpeg'}))};
-$('open').onclick=()=>pick('file');$('pickDepth').onclick=()=>pick('depthFile');
+$('last').onclick=()=>{if(last)setPair('ref',last.blob)};
+$('backEdit').onclick=()=>switchPage(editPage,true);
+$('wipe').oninput=()=>{if(splitActive()){wipe=+$('wipe').value/100;updateLayers()}};
+all('[data-compare]').forEach(b=>b.onclick=()=>{if(compareMode!==b.dataset.compare)showComparison(b.dataset.compare)});
+$('open').onclick=()=>pick(page==='compare'&&compareMode==='moments'?(ref?'returnFile':'refFile'):'file');$('pickDepth').onclick=()=>pick('depthFile');
 $('quickPreset').onclick=()=>{srcMode=enabled?'lens':'original';switchPage('compress',true)};
 all('[data-page]').forEach(b=>b.onclick=()=>switchPage(b.dataset.page));
 all('[data-lens]').forEach(b=>b.onclick=()=>{lens(+b.dataset.lens);changed()});
@@ -778,8 +924,8 @@ $('reset').onclick=()=>{
   if(page==='look'){resetLook();revision++;result=null}
   if(page==='compress'){srcMode='original';applyFormat(0)}
   if(page==='compare'){
-    report=returned=ref=null;wipe=.5;pairView='split';pairUI();caption();
-    scale(photo.c,...fit(photo.c.width,photo.c.height,1536),main)
+    if(compareMode==='moments')report=returned=ref=null;
+    showComparison(compareMode);return
   }
   sync();updateLayers();request()
 };
@@ -789,7 +935,7 @@ $('size').oninput=()=>track('size');
 for(const [id] of fields){
   const el=$(id);el.oninput=()=>{
     track(id);
-    if(['strength','ev','shadow'].includes(id)){editChanged(true);return}
+    if(['strength','ev','shadow','position'].includes(id)){editChanged(true);return}
     if(id==='quality'){
       $('pass').checked=false;applyFormat(4);request(false,320);return
     }
@@ -842,7 +988,7 @@ function drag(e){
 }
 frame.onpointerdown=e=>{
   if(!photo||loading||saving||pointer||e.button>0)return;
-  const split=page==='compare'&&report&&pairView==='split';
+  const split=splitActive();
   const type=split?'split':page!=='lens'||tool==='hand'?'pan':tool;
   frame.setPointerCapture(e.pointerId);
   pointer={id:e.pointerId,type,x:e.clientX,y:e.clientY,px:panX,py:panY};
@@ -864,7 +1010,7 @@ frame.onkeydown=e=>{
   if(x==null||!photo)return;
   e.preventDefault();
   if(page==='lens'){fx=clamp(fx+x,0,1);fy=clamp(fy+y,0,1);drawGuide(true);changed()}
-  else if(page==='compare'){wipe=clamp(wipe+x,0,1);updateLayers()}
+  else if(splitActive()){wipe=clamp(wipe+x-y,0,1);updateLayers()}
 };
 window.addEventListener('resize',()=>{fitStage();drawGuide()});
 if(window.ResizeObserver)new ResizeObserver(fitStage).observe(stage);
@@ -873,11 +1019,11 @@ window.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').hidden=tru
 window.addEventListener('drop',e=>{
   e.preventDefault();$('drop').hidden=true;const f=e.dataTransfer.files[0];
   if(!f||saving||loading||$('dialog').open)return;
-  if(page==='compare')setPair(ref?'ret':'ref',f);else select(f)
+  if(page==='compare'&&compareMode==='moments')setPair(ref?'ret':'ref',f);else select(f)
 });
 window.addEventListener('paste',e=>{
   if(e.target.tagName==='INPUT'||$('dialog').open)return;
-  const f=e.clipboardData?.files[0];if(f&&f.type.startsWith('image/')){e.preventDefault();if(page==='compare')setPair(ref?'ret':'ref',f);else select(f)}
+  const f=e.clipboardData?.files[0];if(f&&f.type.startsWith('image/')){e.preventDefault();if(page==='compare'&&compareMode==='moments')setPair(ref?'ret':'ref',f);else select(f)}
 });
 window.addEventListener('hashchange',loadRoute);
 translate();select(null).then(loadRoute);
